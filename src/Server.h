@@ -32,11 +32,10 @@ struct User {
 /**
  * Core RDP server class.
  *
- * This class listens for TCP connections and creates a new @c Session for each
- * incoming connection. It takes care of basic system initialisation. It also
- * stores connection and security settings.
+ * Creates a new RDP connection for each socket handed to it. It takes care of
+ * basic system initialisation and stores connection and security settings.
  */
-class KRDP_EXPORT Server : public QTcpServer
+class KRDP_EXPORT Server : public QObject
 {
     Q_OBJECT
 
@@ -45,10 +44,7 @@ public:
     ~Server() override;
 
     /**
-     * Start listening for incoming connections.
-     *
-     * Note that `address` and `port` should be set before calling this,
-     * changing them after the server has started listening has no effect.
+     * Initialise the server before passing it incoming connections.
      */
     bool start();
     /**
@@ -56,26 +52,10 @@ public:
      */
     void stop();
 
-    /**
-     * The host address to listen on.
-     *
-     * Set this to an appropriate address for the server to listen on. Common
-     * options are `0.0.0.0` to listen on all interfaces and accept all incoming
-     * connections or `127.0.0.1` to only listen on the loopback interface and
-     * only allow local connections.
-     *
-     * By default the address is set to QHostAddress::LocalHost
-     */
-    QHostAddress address() const;
-    void setAddress(const QHostAddress &newAddress);
+    void setFd(int fd);
 
-    /**
-     * The port to listen on.
-     *
-     * By default this is set to 3389, which is the standard port used for RDP.
-     */
-    quint16 port() const;
-    void setPort(quint16 newPort);
+    /** Accept an incoming socket after start(). Takes ownership of the descriptor. */
+    void incomingConnection(qintptr handle);
 
     /**
      * The list of users allowed to log in to the server.
@@ -126,12 +106,6 @@ public:
      * \param connection The new connection that was just started.
      */
     Q_SIGNAL void newConnectionCreated(RdpConnection *connection);
-
-protected:
-    /**
-     * Overridden from QTcpServer
-     */
-    void incomingConnection(qintptr handle) override;
 
 private:
     bool generateCertificate();

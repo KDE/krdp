@@ -5,6 +5,9 @@
 #include "Server.h"
 
 #include <fstream>
+#include <qevent.h>
+#include <qtcpsocket.h>
+#include <utility>
 #include <vector>
 
 #include <QCoreApplication>
@@ -29,9 +32,6 @@ public:
     std::vector<std::unique_ptr<RdpConnection>> sessions;
     rdp_settings *settings = nullptr;
 
-    QHostAddress address = QHostAddress::LocalHost;
-    quint16 port = 3389;
-
     QList<User> users;
     bool usePamAuthentication = false;
 
@@ -44,10 +44,11 @@ public:
     TlsItem<QSslKey> tlsKey;
 
     bool autogenerateCertificate = false;
+    int connectionFd = -1;
 };
 
 Server::Server(QObject *parent)
-    : QTcpServer(parent)
+    : QObject(parent)
     , d(std::make_unique<Private>())
 {
     winpr_InitializeSSL(WINPR_SSL_INIT_DEFAULT);
@@ -104,57 +105,25 @@ bool Server::start()
         }
     }
 
-    if (!listen(d->address, d->port)) {
-        // NOTE: We cannot use QTcpServer methods to get the server address and port because it won't initialize them if listen fails.
-        qCCritical(KRDP) << "Unable to listen for connections on" << d->address << d->port;
-        return false;
-    }
-
     // FreeRDP3 tries to use a global instance of the settings object when
     // initializing a new peer. However, it seems to fail at actually creating a
     // global default instance. So create one here and use that.
     d->settings = freerdp_settings_new(FREERDP_SETTINGS_SERVER_MODE);
 
-    qCDebug(KRDP) << "Listening for connections on" << serverAddress() << serverPort();
+    if (d->connectionFd >= 0) {
+        const int fd = std::exchange(d->connectionFd, -1);
+        QMetaObject::invokeMethod(this, [this, fd]() { incomingConnection(fd); }, Qt::QueuedConnection);
+    }
+
     return true;
 }
 
 void Server::stop()
 {
-    close();
-
     if (d->settings) {
         freerdp_settings_free(d->settings);
         d->settings = nullptr;
     }
-}
-
-QHostAddress Server::address() const
-{
-    return d->address;
-}
-
-void Server::setAddress(const QHostAddress &newAddress)
-{
-    if (newAddress == d->address) {
-        return;
-    }
-
-    d->address = newAddress;
-}
-
-quint16 Server::port() const
-{
-    return d->port;
-}
-
-void Server::setPort(quint16 newPort)
-{
-    if (newPort == d->port) {
-        return;
-    }
-
-    d->port = newPort;
 }
 
 QList<User> KRdp::Server::users() const
@@ -260,6 +229,11 @@ void Server::setTlsKey(const std::filesystem::path &tlsKeyPath)
     }
 
     d->tlsKey.value = key;
+}
+
+void Server::setFd(int fd)
+{
+    d->connectionFd = fd;
 }
 
 void Server::incomingConnection(qintptr handle)
