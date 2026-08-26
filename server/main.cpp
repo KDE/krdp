@@ -65,15 +65,11 @@ int main(int argc, char **argv)
          u"Creates a new virtual output to connect to (WIDTHxHEIGHT@SCALE, e.g. 1920x1080@1). Incompatible with --monitor."_s,
          u"data"_s,
          u"1920x1080@1"_s},
-        {u"mode"_s, u"The operation mode to use: RemoteAccess, SharedAccess, or AdditionalDisplay."_s, u"mode"_s},
-        {u"quality"_s,
-         u"Encoding quality of the stream, from 0 (lowest) to 100 (highest). With adaptive quality (the default) this is the upper bound; with --static-quality it is the fixed quality."_s,
-         u"quality"_s},
-        {u"adaptive-quality"_s,
-         u"Adjust the encoding quality at runtime based on the client's network conditions, up to --quality. On by default; only matters if disabled in the configuration."_s},
-        {u"static-quality"_s, u"Pin the encoding quality at --quality instead of adapting it to the client's network conditions."_s},
+        {u"quality"_s, u"Encoding quality of the stream, from 0 (lowest) to 100 (highest)"_s, u"quality"_s},
 #ifdef WITH_PLASMA_SESSION
         {u"plasma"_s, u"Use Plasma protocols instead of XDP"_s},
+        {u"fd"_s, u"FD Yolo!"_s, u"fd"_s, QStringLiteral("")},
+
 #endif
     });
     about.setupCommandLine(&parser);
@@ -102,21 +98,17 @@ int main(int argc, char **argv)
         address = QHostAddress(parser.value(u"address"_s));
     }
     auto port = parserValueWithDefault(u"port", config->listenPort());
-    auto tlsCertificate = std::filesystem::path(parserValueWithDefault(u"certificate", config->certificate()).toStdString());
-    auto tlsKey = std::filesystem::path(parserValueWithDefault(u"certificate-key", config->certificateKey()).toStdString());
+    auto certificate = std::filesystem::path(parserValueWithDefault(u"certificate", config->certificate()).toStdString());
+    auto certificateKey = std::filesystem::path(parserValueWithDefault(u"certificate-key", config->certificateKey()).toStdString());
 
     KRdp::Server server(nullptr);
 
-    server.setAddress(address);
-    server.setPort(port);
+    server.setTlsCertificate(certificate);
+    server.setTlsCertificateKey(certificateKey);
 
-    // Only automatically generate certificates by default for the default locations for security
-    // reasons, i.e. if a custom location is set, then we should be able to find them or error out
-    server.setAutogenerateCertificate(tlsCertificate == std::filesystem::path(config->defaultCertificateValue().toStdString())
-                                      && tlsKey == std::filesystem::path(config->defaultCertificateKeyValue().toStdString()));
-
-    server.setTlsCertificate(tlsCertificate);
-    server.setTlsKey(tlsKey);
+    int fd = parser.value(u"fd"_s).toInt();
+    qDebug() << "using fd" << fd;
+    server.setFd(fd);
 
     // Use parsed username/pw if set
     if (parser.isSet(u"username"_s)) {
@@ -165,17 +157,7 @@ int main(int argc, char **argv)
         controller.setMonitorIndex(parser.isSet(u"monitor"_s) ? std::optional(parser.value(u"monitor"_s).toInt()) : std::nullopt);
     }
     controller.setQuality(parserValueWithDefault(u"quality", config->quality()));
-    controller.setAdaptiveQuality((parser.isSet(u"adaptive-quality"_s) || config->adaptiveQuality()) && !parser.isSet(u"static-quality"_s));
-    if (parser.isSet(u"mode"_s)) {
-        const auto mode = parseOperationMode(parser.value(u"mode"_s));
-        if (!mode) {
-            qWarning() << "failed to parse operation mode" << parser.value(u"mode"_s) << ". Expected RemoteAccess, SharedAccess, or AdditionalDisplay";
-            return 1;
-        }
-        controller.setOperationMode(*mode);
-    } else {
-        controller.setOperationMode(config->exclusiveMode() ? SessionController::OperationMode::RemoteAccess : SessionController::OperationMode::SharedAccess);
-    }
+    controller.setLockOnDisconnect(config->lockOnDisconnect());
 
     if (!server.start()) {
         return -1;

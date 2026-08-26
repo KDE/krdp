@@ -439,26 +439,23 @@ void RdpConnection::initialize()
         }
     }
 
-    auto certificate = freerdp_certificate_new_from_pem(d->server->tlsCertificate().toPem().constData());
+    auto certificate = freerdp_certificate_new_from_file(d->server->tlsCertificate().string().data());
     if (!certificate) {
-        qCWarning(KRDP) << "FreeRDP rejected the TLS certificate";
+        qCWarning(KRDP) << "Could not read certificate file" << d->server->tlsCertificate().string();
         return;
     }
     freerdp_settings_set_pointer_len(settings, FreeRDP_RdpServerCertificate, certificate, 1);
 
-    auto key = freerdp_key_new_from_pem(d->server->tlsKey().toPem().constData());
+    auto key = freerdp_key_new_from_file(d->server->tlsCertificateKey().string().data());
     if (!key) {
-        qCWarning(KRDP) << "FreeRDP rejected the TLS key";
+        qCWarning(KRDP) << "Could not read certificate file" << d->server->tlsCertificate().string();
         return;
     }
     freerdp_settings_set_pointer_len(settings, FreeRDP_RdpServerRsaKey, key, 1);
 
     freerdp_settings_set_bool(settings, FreeRDP_RdpSecurity, false);
-    freerdp_settings_set_bool(settings, FreeRDP_TlsSecurity, usePamAuthentication);
-    freerdp_settings_set_bool(settings, FreeRDP_NlaSecurity, !usePamAuthentication);
-    freerdp_settings_set_bool(settings, FreeRDP_ExtSecurity, !usePamAuthentication);
-    // We do not implement RDSTLS, don't rely on FreeRDP's default for it
-    freerdp_settings_set_bool(settings, FreeRDP_RdstlsSecurity, false);
+    freerdp_settings_set_bool(settings, FreeRDP_TlsSecurity, false);
+    freerdp_settings_set_bool(settings, FreeRDP_NlaSecurity, true);
 
     freerdp_settings_set_uint32(settings, FreeRDP_OsMajorType, OSMAJORTYPE_UNIX);
     // PSEUDO_XSERVER is apparently required for things to work properly.
@@ -532,6 +529,8 @@ void RdpConnection::run(std::stop_token stopToken)
     auto channelEvent = WTSVirtualChannelManagerGetEventHandle(context->virtualChannelManager);
     BYTE lastDrdynvcState = 0xFF;
     bool lastDrdynvcJoined = false;
+
+    qDebug() << "running";
     setState(State::Running);
 
     while (!stopToken.stop_requested()) {
@@ -622,6 +621,8 @@ void RdpConnection::run(std::stop_token stopToken)
 
 bool RdpConnection::onCapabilities()
 {
+    qDebug() << "caps";
+
     auto settings = d->peer->context->settings;
     if (!freerdp_settings_get_bool(settings, FreeRDP_SupportGraphicsPipeline)) {
         qCWarning(KRDP) << "Client does not support graphics pipeline which is required";
@@ -689,15 +690,19 @@ bool RdpConnection::onPostConnect()
 {
     qCInfo(KRDP) << "New client connected:" << d->peer->hostname << freerdp_peer_os_major_type_string(d->peer) << freerdp_peer_os_minor_type_string(d->peer);
 
+    qDebug() << "in post connect";
+
+    d->samFile.remove();
+
     rdpSettings *settings = d->peer->context->settings;
-    const QString username = QString::fromUtf8(freerdp_settings_get_string(settings, FreeRDP_Username)).section(QLatin1Char('\\'), -1);
+    const QString username = QString::fromLatin1(freerdp_settings_get_string(settings, FreeRDP_Username));
 
     if (d->server->usePAMAuthentication()) {
         if (!freerdp_settings_set_bool(settings, FreeRDP_AutoLogonEnabled, true)) {
             return false;
         }
 
-        const QString password = QString::fromUtf8(freerdp_settings_get_string(settings, FreeRDP_Password));
+        const QString password = QString::fromLatin1(freerdp_settings_get_string(settings, FreeRDP_Password));
         qCDebug(KRDP) << "Attempting authenticating user with PAM";
         if (username == KUser().loginName() || KUser().loginName() == QStringLiteral("plasmalogin")) {
             if (pamAuthenticate(username, password) >= 0) {
@@ -708,7 +713,7 @@ bool RdpConnection::onPostConnect()
         const auto users = d->server->users();
         for (auto user : users) {
             if (user.password.isEmpty()) {
-                continue;
+                return false;
             }
             if (user.name == username && user.password == password) {
                 qCDebug(KRDP) << "User" << username << "authenticated successfully";
