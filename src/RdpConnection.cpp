@@ -439,16 +439,18 @@ void RdpConnection::initialize()
         }
     }
 
-    auto certificate = freerdp_certificate_new_from_file(d->server->tlsCertificate().string().data());
+    const QByteArray certificatePem = d->server->tlsCertificate().toPem();
+    auto certificate = freerdp_certificate_new_from_pem(certificatePem.constData());
     if (!certificate) {
-        qCWarning(KRDP) << "Could not read certificate file" << d->server->tlsCertificate().string();
+        qCWarning(KRDP) << "Could not parse TLS certificate";
         return;
     }
     freerdp_settings_set_pointer_len(settings, FreeRDP_RdpServerCertificate, certificate, 1);
 
-    auto key = freerdp_key_new_from_file(d->server->tlsCertificateKey().string().data());
+    const QByteArray keyPem = d->server->tlsKey().toPem();
+    auto key = freerdp_key_new_from_pem(keyPem.constData());
     if (!key) {
-        qCWarning(KRDP) << "Could not read certificate file" << d->server->tlsCertificate().string();
+        qCWarning(KRDP) << "Could not parse TLS private key";
         return;
     }
     freerdp_settings_set_pointer_len(settings, FreeRDP_RdpServerRsaKey, key, 1);
