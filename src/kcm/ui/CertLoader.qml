@@ -25,9 +25,9 @@ Loader {
         onAccepted: {
             var file = kcm.toLocalFile(selectedFile);
             if (selectKey) {
-                certKeyPathField.text = file;
+                settings.certificateKey = file;
             } else {
-                certPathField.text = file;
+                settings.certificate = file;
             }
             certLoader.active = false;
         }

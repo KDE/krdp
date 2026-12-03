@@ -369,14 +369,14 @@ KCM.ScrollViewKCM {
 
                                 rightActions: Kirigami.Action {
                                     icon.name: "edit-clear-symbolic"
-                                    visible: certPathField.text !== ""
+                                    visible: settings.certificate !== ""
                                     onTriggered: {
-                                        certPathField.text = ""
+                                        settings.certificate = ""
                                     }
                                 }
 
                                 text: settings.certificate
-                                onAccepted: settings.certificate = text
+                                onTextChanged: settings.certificate = text
 
                                 KCM.SettingStateBinding {
                                     configObject: settings
@@ -418,14 +418,14 @@ KCM.ScrollViewKCM {
 
                                 rightActions: Kirigami.Action {
                                     icon.name: "edit-clear-symbolic"
-                                    visible: certKeyPathField.text !== ""
+                                    visible: settings.certificateKey !== ""
                                     onTriggered: {
-                                        certKeyPathField.text = ""
+                                        settings.certificateKey = ""
                                     }
                                 }
 
                                 text: settings.certificateKey
-                                onAccepted: settings.certificateKey = text
+                                onTextChanged: settings.certificateKey = text
 
                                 KCM.SettingStateBinding {
                                     configObject: settings
