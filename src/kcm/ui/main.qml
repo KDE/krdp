@@ -380,8 +380,8 @@ KCM.ScrollViewKCM {
                                 if (checked) {
                                     kcm.generateCertificate();
 
-                                    certPathField.text = kcm.defaultCertificatePath;
-                                    certKeyPathField.text = kcm.defaultCertificateKeyPath;
+                                    settings.certificate = kcm.defaultCertificatePath;
+                                    settings.certificateKey = kcm.defaultCertificateKeyPath;
                                 }
                             }
 
@@ -407,17 +407,17 @@ KCM.ScrollViewKCM {
 
                                 rightActions: Kirigami.Action {
                                     icon.name: "edit-clear-symbolic"
-                                    visible: certPathField.text !== ""
+                                    visible: settings.certificate !== ""
                                     onTriggered: {
-                                        certPathField.text = ""
+                                        settings.certificate = ""
                                     }
                                 }
 
                                 text: settings.certificate
-                                onAccepted: settings.certificate = text
+                                onTextChanged: settings.certificate = text
 
                                 KCM.SettingHighlighter {
-                                    highlight: certPathField.text !== kcm.defaultCertificatePath
+                                    highlight: settings.certificate !== kcm.defaultCertificatePath
                                 }
                             }
 
@@ -456,17 +456,17 @@ KCM.ScrollViewKCM {
 
                                 rightActions: Kirigami.Action {
                                     icon.name: "edit-clear-symbolic"
-                                    visible: certKeyPathField.text !== ""
+                                    visible: settings.certificateKey !== ""
                                     onTriggered: {
-                                        certKeyPathField.text = ""
+                                        settings.certificateKey = ""
                                     }
                                 }
 
                                 text: settings.certificateKey
-                                onAccepted: settings.certificateKey = text
+                                onTextChanged: settings.certificateKey = text
 
                                 KCM.SettingHighlighter {
-                                    highlight: certKeyPathField.text !== kcm.defaultCertificateKeyPath
+                                    highlight: settings.certificateKey !== kcm.defaultCertificateKeyPath
                                 }
                             }
 
