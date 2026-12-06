@@ -164,7 +164,7 @@ static int pamAuthenticate(const QString &user, const QString &password)
     info.pamc.conv = &pam_conv;
     info.pamc.appdata_ptr = &info.appdata;
 
-    pam_status = pam_start("login", 0, &info.pamc, &info.handle);
+    pam_status = pam_start("login", info.appdata.user.constData(), &info.pamc, &info.handle);
 
     if (pam_status != PAM_SUCCESS) {
         qWarning() << "pam_start failure:" << pam_strerror(info.handle, pam_status);
@@ -175,6 +175,7 @@ static int pamAuthenticate(const QString &user, const QString &password)
 
     if (pam_status != PAM_SUCCESS) {
         qWarning() << "pam_authenticate failure:" << pam_strerror(info.handle, pam_status);
+        pam_end(info.handle, pam_status);
         return -1;
     }
 
@@ -182,9 +183,11 @@ static int pamAuthenticate(const QString &user, const QString &password)
 
     if (pam_status != PAM_SUCCESS) {
         qWarning() << "pam_acct_mgmt failure:" << pam_strerror(info.handle, pam_status);
+        pam_end(info.handle, pam_status);
         return -1;
     }
 
+    pam_end(info.handle, PAM_SUCCESS);
     return 1;
 }
 
