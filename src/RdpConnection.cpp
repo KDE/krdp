@@ -628,11 +628,6 @@ bool RdpConnection::onCapabilities()
         freerdp_settings_set_uint32(settings, FreeRDP_ColorDepth, 32);
     }
 
-    if (freerdp_settings_get_uint32(settings,FreeRDP_PointerCacheSize) <= 0) {
-        qCWarning(KRDP) << "Client doesn't support pointer caching, aborting";
-        return false;
-    }
-
     return true;
 }
 
@@ -658,6 +653,14 @@ static std::optional<quint8> qualitySeedForConnectionType(uint32_t connectionTyp
 
 bool RdpConnection::onActivate()
 {
+    // The client's pointer cache size arrives with its Confirm Active, which
+    // answers the Demand Active sent after onCapabilities(); until then the
+    // setting holds the server's own default. Cursor relies on a cache.
+    if (freerdp_settings_get_uint32(d->peer->context->settings, FreeRDP_PointerCacheSize) == 0) {
+        qCWarning(KRDP) << "Client doesn't support pointer caching, aborting";
+        return false;
+    }
+
     setState(State::Activated);
 
     if (!d->qualitySeeded) {
