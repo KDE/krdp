@@ -8,6 +8,8 @@
 #include <QMetaObject>
 #include <QSet>
 
+#include <optional>
+
 #include <xkbcommon/xkbcommon.h>
 
 #include "PeerContext_p.h"
@@ -66,7 +68,7 @@ class KRDP_NO_EXPORT InputHandler::Private
 public:
     RdpConnection *session;
     rdpInput *input;
-    QPointF lastMousePosition;
+    std::optional<QPointF> lastMousePosition;
     // Keycodes the client currently holds, so they can be released if a key-release
     // is lost and the client re-synchronizes its keyboard state.
     QSet<quint32> pressedKeys;
@@ -113,6 +115,14 @@ bool InputHandler::mouseEvent(uint16_t x, uint16_t y, uint16_t flags)
 {
     QPointF position = QPointF(x, y);
 
+    // A client may send a move to where its pointer already is: Microsoft's
+    // client for macOS does when the cursor's shape changes. That says nothing
+    // new, but passed on it would put the cursor back there after something
+    // else moved it, another client or the session's own mouse.
+    if (flags == PTR_FLAGS_MOVE && position == d->lastMousePosition) {
+        return true;
+    }
+
     // Track last known mouse position for wheel events from clients
     // that send (0,0) as the position (e.g. Microsoft Remote Desktop)
     if (flags & PTR_FLAGS_MOVE) {
@@ -130,8 +140,8 @@ bool InputHandler::mouseEvent(uint16_t x, uint16_t y, uint16_t flags)
 
     if (flags & PTR_FLAGS_WHEEL || flags & PTR_FLAGS_HWHEEL) {
         // Use last known mouse position if the client sends (0,0)
-        if (position.isNull() && !d->lastMousePosition.isNull()) {
-            position = d->lastMousePosition;
+        if (position.isNull() && d->lastMousePosition) {
+            position = *d->lastMousePosition;
         }
         auto axis = flags & WheelRotationMask;
         if (axis & PTR_FLAGS_WHEEL_NEGATIVE) {
