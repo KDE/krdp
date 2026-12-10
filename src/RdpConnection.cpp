@@ -159,8 +159,8 @@ static int pamAuthenticate(const QString &user, const QString &password)
     int pam_status = 0;
     RdpConnectionPamHandle info = {0};
 
-    info.appdata.user = user.toLatin1();
-    info.appdata.password = password.toLatin1();
+    info.appdata.user = user.toUtf8();
+    info.appdata.password = password.toUtf8();
     info.pamc.conv = &pam_conv;
     info.pamc.appdata_ptr = &info.appdata;
 
@@ -687,14 +687,14 @@ bool RdpConnection::onPostConnect()
     qCInfo(KRDP) << "New client connected:" << d->peer->hostname << freerdp_peer_os_major_type_string(d->peer) << freerdp_peer_os_minor_type_string(d->peer);
 
     rdpSettings *settings = d->peer->context->settings;
-    const QString username = QString::fromLatin1(freerdp_settings_get_string(settings, FreeRDP_Username)).section(QLatin1Char('\\'), -1);
+    const QString username = QString::fromUtf8(freerdp_settings_get_string(settings, FreeRDP_Username)).section(QLatin1Char('\\'), -1);
 
     if (d->server->usePAMAuthentication()) {
         if (!freerdp_settings_set_bool(settings, FreeRDP_AutoLogonEnabled, true)) {
             return false;
         }
 
-        const QString password = QString::fromLatin1(freerdp_settings_get_string(settings, FreeRDP_Password));
+        const QString password = QString::fromUtf8(freerdp_settings_get_string(settings, FreeRDP_Password));
         qCDebug(KRDP) << "Attempting authenticating user with PAM";
         if (username == KUser().loginName() || KUser().loginName() == QStringLiteral("plasmalogin")) {
             if (pamAuthenticate(username, password) >= 0) {
