@@ -405,6 +405,8 @@ void RdpConnection::initialize()
     d->peer = freerdp_peer_new(d->socketHandle);
     if (!d->peer) {
         qCWarning(KRDP) << "Failed to create peer";
+
+        setState(State::Closed);
         return;
     }
 
@@ -417,6 +419,8 @@ void RdpConnection::initialize()
     auto result = freerdp_peer_context_new_ex(d->peer, d->server->rdpSettings());
     if (!result) {
         qCWarning(KRDP) << "Failed to create peer context";
+
+        setState(State::Closed);
         return;
     }
 
@@ -430,11 +434,15 @@ void RdpConnection::initialize()
     if (!usePamAuthentication) {
         if (!createSamFile(d->samFile, d->server->users())) {
             qFatal("Failed to create SAM database");
+
+            setState(State::Closed);
             return;
         }
 
         if (!freerdp_settings_set_string(settings, FreeRDP_NtlmSamFile, d->samFile.fileName().toUtf8().constData())) {
             qFatal("Failed to set SAM database");
+
+            setState(State::Closed);
             return;
         }
     }
@@ -442,6 +450,8 @@ void RdpConnection::initialize()
     auto certificate = freerdp_certificate_new_from_pem(d->server->tlsCertificate().toPem().constData());
     if (!certificate) {
         qCWarning(KRDP) << "FreeRDP rejected the TLS certificate";
+
+        setState(State::Closed);
         return;
     }
     freerdp_settings_set_pointer_len(settings, FreeRDP_RdpServerCertificate, certificate, 1);
@@ -449,6 +459,8 @@ void RdpConnection::initialize()
     auto key = freerdp_key_new_from_pem(d->server->tlsKey().toPem().constData());
     if (!key) {
         qCWarning(KRDP) << "FreeRDP rejected the TLS key";
+
+        setState(State::Closed);
         return;
     }
     freerdp_settings_set_pointer_len(settings, FreeRDP_RdpServerRsaKey, key, 1);
@@ -512,6 +524,8 @@ void RdpConnection::initialize()
 
     if (!d->peer->Initialize(d->peer)) {
         qCWarning(KRDP) << "Unable to initialize peer";
+
+        setState(State::Closed);
         return;
     }
 
