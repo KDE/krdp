@@ -5,8 +5,8 @@ set(PROJECT_VERSION "6.8.4")
 
 cmake_minimum_required(VERSION 3.16)
 
-set(QT_MIN_VERSION "6.11.0")
-set(KF6_MIN_VERSION "6.30.0")
+set(QT_MIN_VERSION "6.10.0")
+set(KF6_MIN_VERSION "6.24.0")
 set(KDE_COMPILERSETTINGS_LEVEL "5.85")
 
 project(KRdp VERSION "${PROJECT_VERSION}")

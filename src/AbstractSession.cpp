@@ -38,9 +38,9 @@ AbstractSession::AbstractSession()
         if (mode != QClipboard::Clipboard) {
             return;
         }
-        if (KSystemClipboard::instance()->ownsClipboard()) {
+        /*if (KSystemClipboard::instance()->ownsClipboard()) {
             return;
-        }
+        }*/
 
         auto data = KSystemClipboard::instance()->mimeData(mode);
         if (!data) {
