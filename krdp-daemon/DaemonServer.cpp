@@ -5,11 +5,9 @@
 #include "DaemonServer.h"
 
 #include <cerrno>
-#include <fcntl.h>
 #include <qevent.h>
-#include <qprocess.h>
-#include <qstandardpaths.h>
 #include <sys/socket.h>
+#include <unistd.h>
 #include <vector>
 
 #include <QCoreApplication>
@@ -255,6 +253,12 @@ static std::optional<RdpRoutingInfo> peekRdpRoutingInfo(int fd)
     QByteArray variable =
         packet.mid(variableOffset);
 
+    // The standard mstshash cookie identifies the user on an initial
+    // connection.
+    if (variable.startsWith("Cookie: mstshash=")) {
+        return RdpRoutingInfo{};
+    }
+
     /*
      * If the variable part immediately starts with RDP_NEG_REQ,
      * there is no routing cookie/token.
@@ -301,42 +305,16 @@ void DaemonServer::incomingConnection(qintptr handle)
     {
         auto info = peekRdpRoutingInfo(handle);
 
-        if (!info)
-        {
+        if (!info) {
             qWarning() << "Failed to parse initial RDP packet";
+            ::close(handle);
+            return;
         } else if (info->token.isEmpty()) {
             qDebug() << "Normal RDP connection";
         } else {
-            qDebug() << "RDP routing token:" << info->token;
-
-            int newFd = dup(handle);
-
-            const int originalFlags = fcntl(newFd, F_GETFD);
-            if (originalFlags < 0) {
-                qFatal("omgwtfbbq");
-                return;
-            }
-            if (fcntl(newFd, F_SETFD, originalFlags & ~FD_CLOEXEC) < 0) {
-                qFatal("omgwtfbbq");
-            }
-
-            qDebug() << "launching real krdp";
-
-            QProcess *p = new QProcess(this);
-            p->setProgram(QStandardPaths::findExecutable(QStringLiteral("krdpserver")));
-            p->setArguments(
-                {QStringLiteral("-u"), QStringLiteral("david"), QStringLiteral("-p"), QStringLiteral("foo"), QStringLiteral("--fd"), QString::number(newFd)});
-            ::close(handle);
-
-            qDebug() << newFd;
-
-            connect(p, &QProcess::finished, []() {
-                qDebug() << "krdp server closed";
-            });
-
-            p->setProcessChannelMode(QProcess::ForwardedErrorChannel);
-
-            p->start();
+            qDebug() << "Redirected RDP connection";
+            Q_EMIT routedConnection(handle);
+            return;
         }
     }
 

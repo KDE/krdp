@@ -17,6 +17,7 @@
 #include <qt6keychain/keychain.h>
 
 #include "Server.h"
+#include "DaemonConnection.h"
 #include "SessionController.h"
 #include "krdp_version.h"
 #include "krdpserversettings.h"
@@ -56,8 +57,6 @@ int main(int argc, char **argv)
     parser.addOptions({
         {{u"u"_s, u"username"_s}, u"The username to use for login"_s, u"username"_s},
         {{u"p"_s, u"password"_s}, u"The password to use for login. Requires username to be passed as well."_s, u"password"_s},
-        {u"address"_s, u"The address to listen on for connections. Defaults to 0.0.0.0"_s, u"address"_s},
-        {u"port"_s, u"The port to use for connections. Defaults to 3389."_s, u"port"_s, u"3389"_s},
         {u"certificate"_s, u"The TLS certificate file to use."_s, u"certificate"_s, u"server.crt"_s},
         {u"certificate-key"_s, u"The TLS certificate key to use."_s, u"certificate-key"_s, u"server.key"_s},
         {u"monitor"_s, u"The index of the monitor to use when streaming."_s, u"monitor"_s, u"-1"_s},
@@ -68,7 +67,6 @@ int main(int argc, char **argv)
         {u"quality"_s, u"Encoding quality of the stream, from 0 (lowest) to 100 (highest)"_s, u"quality"_s},
 #ifdef WITH_PLASMA_SESSION
         {u"plasma"_s, u"Use Plasma protocols instead of XDP"_s},
-        {u"fd"_s, u"FD Yolo!"_s, u"fd"_s, QStringLiteral("")},
 
 #endif
     });
@@ -93,11 +91,6 @@ int main(int argc, char **argv)
         }
     };
 
-    QHostAddress address = QHostAddress::Any;
-    if (parser.isSet(u"address"_s)) {
-        address = QHostAddress(parser.value(u"address"_s));
-    }
-    auto port = parserValueWithDefault(u"port", config->listenPort());
     auto certificate = std::filesystem::path(parserValueWithDefault(u"certificate", config->certificate()).toStdString());
     auto certificateKey = std::filesystem::path(parserValueWithDefault(u"certificate-key", config->certificateKey()).toStdString());
 
@@ -105,10 +98,6 @@ int main(int argc, char **argv)
 
     server.setTlsCertificate(certificate);
     server.setTlsKey(certificateKey);
-
-    int fd = parser.value(u"fd"_s).toInt();
-    qDebug() << "using fd" << fd;
-    server.setFd(fd);
 
     // Use parsed username/pw if set
     if (parser.isSet(u"username"_s)) {
@@ -161,6 +150,8 @@ int main(int argc, char **argv)
     if (!server.start()) {
         return -1;
     }
+
+    DaemonConnection daemonConnection(&server);
 
     return application.exec();
 }

@@ -4,27 +4,31 @@
 
 #pragma once
 
+#include <QDBusContext>
 #include <QDBusUnixFileDescriptor>
 #include <QObject>
+#include <QQueue>
 
 namespace KRdp
 {
 
-class DaemonServer;
-
-class SessionAdaptor : public QObject
+class SessionAdaptor : public QObject, protected QDBusContext
 {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.kde.krdpd.Sessions")
 
 public:
-    explicit SessionAdaptor(DaemonServer *server);
+    explicit SessionAdaptor(QObject *parent = nullptr);
+    void enqueueConnection(qintptr socket);
 
 public Q_SLOTS:
     QDBusUnixFileDescriptor GetNextSession();
 
+Q_SIGNALS:
+    void SessionAvailable();
+
 private:
-    DaemonServer *const m_server;
+    QQueue<QDBusUnixFileDescriptor> m_connections;
 };
 
 }

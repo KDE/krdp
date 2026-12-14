@@ -7,6 +7,7 @@
 #include <fstream>
 #include <qevent.h>
 #include <qtcpsocket.h>
+#include <utility>
 #include <vector>
 
 #include <QCoreApplication>
@@ -106,26 +107,15 @@ bool Server::start()
         }
     }
 
-    Q_ASSERT(d->connectionFd >= 0);
-
-    // TODO, just make main call this directly?
-    QMetaObject::invokeMethod(
-        this,
-        [this]() {
-            incomingConnection(d->connectionFd);
-        },
-        Qt::QueuedConnection);
-
-    // if (!listen(d->address, d->port)) {
-    //     // NOTE: We cannot use QTcpServer methods to get the server address and port because it won't initialize them if listen fails.
-    //     qCCritical(KRDP) << "Unable to listen for connections on" << d->address << d->port;
-    //     return false;
-    // }
-
     // FreeRDP3 tries to use a global instance of the settings object when
     // initializing a new peer. However, it seems to fail at actually creating a
     // global default instance. So create one here and use that.
     d->settings = freerdp_settings_new(FREERDP_SETTINGS_SERVER_MODE);
+
+    if (d->connectionFd >= 0) {
+        const int fd = std::exchange(d->connectionFd, -1);
+        QMetaObject::invokeMethod(this, [this, fd]() { incomingConnection(fd); }, Qt::QueuedConnection);
+    }
 
     return true;
 }

@@ -113,6 +113,9 @@ public:
      */
     Q_SIGNAL void newConnectionCreated(DaemonRdpConnection *connection);
 
+    // Ownership of the socket is transferred to the receiver.
+    Q_SIGNAL void routedConnection(qintptr socket);
+
     DaemonRdpConnection *getSession() const;
 
 protected:

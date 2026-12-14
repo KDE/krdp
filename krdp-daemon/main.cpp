@@ -7,6 +7,8 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QDBusConnection>
+#include <QDBusError>
 #include <QProcess>
 #include <QRegularExpression>
 
@@ -20,6 +22,7 @@
 
 #include "DaemonRdpConnection.h"
 #include "DaemonServer.h"
+#include "SessionAdaptor.h"
 #include "krdp_version.h"
 #include "krdpserversettings.h"
 
@@ -87,6 +90,14 @@ int main(int argc, char **argv)
     auto certificateKey = std::filesystem::path(parserValueWithDefault(u"certificate-key", config->certificateKey()).toStdString());
 
     KRdp::DaemonServer server(nullptr);
+    KRdp::SessionAdaptor sessions;
+    auto bus = QDBusConnection::sessionBus();
+    if (!bus.registerObject(u"/Sessions"_s, &sessions, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)
+        || !bus.registerService(u"org.kde.krdpd"_s)) {
+        qCritical() << "Failed to register daemon D-Bus interface:" << bus.lastError().message();
+        return -1;
+    }
+    QObject::connect(&server, &KRdp::DaemonServer::routedConnection, &sessions, &KRdp::SessionAdaptor::enqueueConnection);
 
     server.setAddress(address);
     server.setPort(port);
