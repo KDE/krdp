@@ -101,8 +101,6 @@ public:
 
     QDBusObjectPath sessionPath;
     QString mappingId;
-
-    QDBusObjectPath sessionPath;
 };
 
 QString createHandleToken()
