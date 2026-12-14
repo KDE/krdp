@@ -40,6 +40,7 @@ find_package(PkgConfig REQUIRED)
 
 find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED Core Concurrent Quick Gui Network DBus WaylandClient Qml)
 
+
 find_package(Qt6GuiPrivate ${QT_MIN_VERSION} REQUIRED NO_MODULE)
 
 find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS Config DBusAddons KCMUtils I18n CoreAddons StatusNotifierItem Crash GuiAddons)
@@ -69,8 +70,6 @@ set_package_properties(PAM PROPERTIES DESCRIPTION "PAM Libraries"
                        TYPE REQUIRED
                        PURPOSE "Required for authentication"
                       )
-
-pkg_check_modules(Libei REQUIRED IMPORTED_TARGET libei-1.0>=1.6)
 
 ecm_find_qmlmodule(org.kde.kirigamiaddons.formcard REQUIRED)
 
