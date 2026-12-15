@@ -4,10 +4,13 @@
 
 #pragma once
 
+#include <QDBusConnection>
 #include <QDBusContext>
 #include <QDBusUnixFileDescriptor>
+#include <QHash>
 #include <QObject>
 #include <QQueue>
+#include <optional>
 
 namespace KRdp
 {
@@ -18,17 +21,22 @@ class SessionAdaptor : public QObject, protected QDBusContext
     Q_CLASSINFO("D-Bus Interface", "org.kde.krdpd.Sessions")
 
 public:
-    explicit SessionAdaptor(QObject *parent = nullptr);
-    void enqueueConnection(qintptr socket);
+    explicit SessionAdaptor(const QDBusConnection &bus, QObject *parent = nullptr);
+    void enqueueConnection(qintptr socket, quint32 uid);
 
 public Q_SLOTS:
-    QDBusUnixFileDescriptor GetNextSession();
+    Q_SCRIPTABLE QDBusUnixFileDescriptor GetNextSession();
+    Q_SCRIPTABLE void RegisterReceiver();
 
 Q_SIGNALS:
-    void SessionAvailable();
+    Q_SCRIPTABLE void SessionAvailable();
 
 private:
-    QQueue<QDBusUnixFileDescriptor> m_connections;
+    std::optional<quint32> callerUid();
+    Q_SLOT void onNameOwnerChanged(const QString &name, const QString &oldOwner, const QString &newOwner);
+    QDBusConnection m_bus;
+    QHash<quint32, QQueue<QDBusUnixFileDescriptor>> m_connections;
+    QHash<QString, quint32> m_receivers;
 };
 
 }

@@ -1,65 +1,40 @@
 // SPDX-FileCopyrightText: 2023 Arjen Hiemstra <ahiemstra@heimr.nl>
-//
 // SPDX-License-Identifier: LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
 
 #include <csignal>
 #include <filesystem>
+#include <unistd.h>
 
-#include <QApplication>
 #include <QCommandLineParser>
+#include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusError>
-#include <QProcess>
-#include <QRegularExpression>
+#include <QFile>
+#include <QFileInfo>
+#include <QHostAddress>
+#include <QSettings>
 
 #include <KAboutData>
-#include <KCrash>
-#include <KSharedConfig>
 #include <KSignalHandler>
+#include <KUser>
 
-#include <freerdp/peer.h>
-#include <qt6keychain/keychain.h>
-
-#include "DaemonRdpConnection.h"
 #include "DaemonServer.h"
 #include "SessionAdaptor.h"
 #include "krdp_version.h"
-#include "krdpserversettings.h"
 
 using namespace Qt::StringLiterals;
 
 int main(int argc, char **argv)
 {
-    QApplication application{argc, argv};
-    application.setApplicationName(u"krdp-server"_s);
-    application.setApplicationDisplayName(u"KRDP Server"_s);
+    QCoreApplication application{argc, argv};
+    application.setApplicationName(u"krdp-daemon"_s);
 
-    KAboutData about(u"krdp-server"_s, u"KRDP Server"_s, QStringLiteral(KRdp_VERSION_STRING));
-    about.setDesktopFileName(u"org.kde.krdpserver"_s);
+    KAboutData about(u"krdp-daemon"_s, u"KRDP Daemon"_s, QStringLiteral(KRdp_VERSION_STRING));
     KAboutData::setApplicationData(about);
 
-    KCrash::initialize();
-
     QCommandLineParser parser;
-    parser.setApplicationDescription(
-        u"An RDP server that exposes the current desktop session over the RDP protocol.\nNote that a valid TLS certificate and key is needed. If not provided, a temporary certificate will be generated."_s);
-    parser.addOptions({
-        {{u"u"_s, u"username"_s}, u"The username to use for login"_s, u"username"_s},
-        {{u"p"_s, u"password"_s}, u"The password to use for login. Requires username to be passed as well."_s, u"password"_s},
-        {u"address"_s, u"The address to listen on for connections. Defaults to 0.0.0.0"_s, u"address"_s},
-        {u"port"_s, u"The port to use for connections. Defaults to 3389."_s, u"port"_s, u"3389"_s},
-        {u"certificate"_s, u"The TLS certificate file to use."_s, u"certificate"_s, u"server.crt"_s},
-        {u"certificate-key"_s, u"The TLS certificate key to use."_s, u"certificate-key"_s, u"server.key"_s},
-        {u"monitor"_s, u"The index of the monitor to use when streaming."_s, u"monitor"_s, u"-1"_s},
-        {u"virtual-monitor"_s,
-         u"Creates a new virtual output to connect to (WIDTHxHEIGHT@SCALE, e.g. 1920x1080@1). Incompatible with --monitor."_s,
-         u"data"_s,
-         u"1920x1080@1"_s},
-        {u"quality"_s, u"Encoding quality of the stream, from 0 (lowest) to 100 (highest)"_s, u"quality"_s},
-#ifdef WITH_PLASMA_SESSION
-        {u"plasma"_s, u"Use Plasma protocols instead of XDP"_s},
-#endif
-    });
+    parser.setApplicationDescription(u"Network and authentication daemon for KRDP."_s);
+    parser.addOption({u"config"_s, u"System configuration file."_s, u"path"_s, u"/etc/krdp/krdpd.conf"_s});
     about.setupCommandLine(&parser);
     parser.process(application);
     about.processCommandLine(&parser);
@@ -67,98 +42,72 @@ int main(int argc, char **argv)
     KSignalHandler::self()->watchSignal(SIGINT);
     KSignalHandler::self()->watchSignal(SIGTERM);
     QObject::connect(KSignalHandler::self(), &KSignalHandler::signalReceived, &application, [](int) {
-        QCoreApplication::exit(0);
+        QCoreApplication::quit();
     });
 
-    auto config = ServerConfig::self();
-
-    auto parserValueWithDefault = [&parser](QAnyStringView option, auto defaultValue) {
-        auto optionString = option.toString();
-        if (parser.isSet(optionString)) {
-            return QVariant(parser.value(optionString)).value<decltype(defaultValue)>();
-        } else {
-            return defaultValue;
-        }
-    };
-
-    QHostAddress address = QHostAddress::Any;
-    if (parser.isSet(u"address"_s)) {
-        address = QHostAddress(parser.value(u"address"_s));
+    const auto configPath = parser.value(u"config"_s);
+    const QFileInfo configFile(configPath);
+    if (!configFile.isFile() || !configFile.isReadable()) {
+        qCritical() << "Cannot read daemon configuration:" << configPath;
+        return 1;
     }
-    auto port = parserValueWithDefault(u"port", config->listenPort());
-    auto certificate = std::filesystem::path(parserValueWithDefault(u"certificate", config->certificate()).toStdString());
-    auto certificateKey = std::filesystem::path(parserValueWithDefault(u"certificate-key", config->certificateKey()).toStdString());
-
-    KRdp::DaemonServer server(nullptr);
-    KRdp::SessionAdaptor sessions;
-    auto bus = QDBusConnection::sessionBus();
-    if (!bus.registerObject(u"/Sessions"_s, &sessions, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)
-        || !bus.registerService(u"org.kde.krdpd"_s)) {
-        qCritical() << "Failed to register daemon D-Bus interface:" << bus.lastError().message();
-        return -1;
+    const auto permissions = configFile.permissions();
+    if ((configFile.ownerId() != 0 && configFile.ownerId() != geteuid())
+        || (permissions & (QFile::ReadOther | QFile::WriteOther | QFile::ExeOther | QFile::WriteGroup))
+        || ((permissions & QFile::ReadGroup) && configFile.groupId() != getegid())) {
+        qCritical() << "Daemon configuration must be owned by root or the daemon user and accessible only to the daemon user and group:" << configPath;
+        return 1;
     }
-    QObject::connect(&server, &KRdp::DaemonServer::routedConnection, &sessions, &KRdp::SessionAdaptor::enqueueConnection);
-
-    server.setAddress(address);
-    server.setPort(port);
-
-    server.setTlsCertificate(certificate);
-    server.setTlsCertificateKey(certificateKey);
-
-    // Use parsed username/pw if set
-    if (parser.isSet(u"username"_s)) {
-        KRdp::User user;
-        user.name = parser.value(u"username"_s);
-        user.password = parser.value(u"password"_s);
-        server.addUser(user);
-    }
-    // Otherwise use KCM username list
-    else {
-        server.setUsePAMAuthentication(config->systemUserEnabled());
-
-        const auto users = config->users();
-        for (const auto &userName : users) {
-            const auto readJob = new QKeychain::ReadPasswordJob(QLatin1StringView("KRDP"));
-            readJob->setKey(QLatin1StringView(userName.toLatin1()));
-            QObject::connect(readJob, &QKeychain::ReadPasswordJob::finished, &server, [userName, readJob, &server]() {
-                KRdp::User user;
-                if (readJob->error() != QKeychain::Error::NoError) {
-                    qWarning() << "requestPassword: Failed to read password of " << userName << " because of error: " << readJob->error();
-                    return;
-                }
-                user.name = userName;
-                user.password = readJob->textData();
-                server.addUser(user);
-            });
-            readJob->start();
-        }
-        if (users.isEmpty() && !server.usePAMAuthentication()) {
-            qWarning() << "No users configured for login. Either pass a username/password or configure users using kcm_krdp.";
-            return -1;
-        }
+    QSettings config(configPath, QSettings::IniFormat);
+    const QHostAddress address(config.value(u"ListenAddress"_s, u"0.0.0.0"_s).toString());
+    bool validPort = false;
+    const uint port = config.value(u"ListenPort"_s, 3389).toString().toUInt(&validPort);
+    const auto certificate = config.value(u"Certificate"_s, u"/etc/krdp/server.crt"_s).toString();
+    const auto certificateKey = config.value(u"CertificateKey"_s, u"/etc/krdp/server.key"_s).toString();
+    if (address.isNull() || !validPort || port == 0 || port > 65535) {
+        qCritical() << "Invalid listen address or port in" << configPath;
+        return 1;
     }
 
-    /*
-    SessionController controller(&server, parser.isSet(u"plasma"_s) ? SessionController::SessionType::Plasma : SessionController::SessionType::Portal);
-    if (parser.isSet(u"virtual-monitor"_s)) {
-        const QString vmData = parser.value(u"virtual-monitor"_s);
-        const QRegularExpression rx(uR"((\d+)x(\d+)@([\d.]+))"_s);
-        const auto match = rx.match(vmData);
-        if (!match.hasMatch()) {
-            qWarning() << "failed to parse" << vmData << ".  Should be WIDTHxHEIGHT@SCALE";
+    QList<KRdp::User> users;
+    config.beginGroup(u"Users"_s);
+    for (const auto &name : config.childKeys()) {
+        const auto password = config.value(name).toString();
+        const KUser localUser(name);
+        if (!localUser.isValid() || name.contains(QLatin1Char(':')) || name.contains(QLatin1Char('\\')) || name.contains(QLatin1Char('\n'))
+            || password.isEmpty()) {
+            qCritical() << "Invalid user or empty password in daemon configuration:" << name;
             return 1;
         }
-        controller.setVirtualMonitor({vmData, {match.capturedView(1).toInt(), match.capturedView(2).toInt()}, match.capturedView(3).toDouble()});
-    } else {
-        controller.setMonitorIndex(parser.isSet(u"monitor"_s) ? std::optional(parser.value(u"monitor"_s).toInt()) : std::nullopt);
+        users.append({name, password, static_cast<quint32>(localUser.userId().nativeId())});
     }
-    controller.setQuality(parserValueWithDefault(u"quality", config->quality()));
-    controller.setLockOnDisconnect(config->lockOnDisconnect());
-    */
+    config.endGroup();
+    if (config.status() != QSettings::NoError || users.isEmpty()) {
+        qCritical() << "Daemon configuration must contain at least one valid user:" << configPath;
+        return 1;
+    }
+
+    auto bus = QDBusConnection::systemBus();
+    if (!bus.isConnected()) {
+        qCritical() << "Cannot connect to the system D-Bus:" << bus.lastError().message();
+        return 1;
+    }
+    KRdp::DaemonServer server;
+    KRdp::SessionAdaptor sessions(bus);
+    if (!bus.registerObject(u"/Sessions"_s, &sessions, QDBusConnection::ExportScriptableSlots | QDBusConnection::ExportScriptableSignals)
+        || !bus.registerService(u"org.kde.krdpd"_s)) {
+        qCritical() << "Failed to register daemon D-Bus interface:" << bus.lastError().message();
+        return 1;
+    }
+    QObject::connect(&server, &KRdp::DaemonServer::routedConnection, &sessions, &KRdp::SessionAdaptor::enqueueConnection);
+    server.setAddress(address);
+    server.setPort(static_cast<quint16>(port));
+    server.setTlsCertificate(std::filesystem::path(certificate.toStdString()));
+    server.setTlsCertificateKey(std::filesystem::path(certificateKey.toStdString()));
+    server.setUsers(users);
 
     if (!server.start()) {
-        return -1;
+        return 1;
     }
-
     return application.exec();
 }

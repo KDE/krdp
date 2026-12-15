@@ -12,7 +12,7 @@ using namespace std::chrono_literals;
 namespace KRdp
 {
 
-QByteArray RoutingTokens::issue()
+QByteArray RoutingTokens::issue(quint32 uid)
 {
     QMutexLocker lock(&m_mutex);
     const auto now = Clock::now();
@@ -31,15 +31,21 @@ QByteArray RoutingTokens::issue()
         token = random.toHex();
     } while (m_tokens.contains(token));
 
-    m_tokens.insert(token, now + 60s);
+    m_tokens.insert(token, {now + 60s, uid});
     return token;
 }
 
-bool RoutingTokens::consume(const QByteArray &token)
+std::optional<quint32> RoutingTokens::consume(const QByteArray &token)
 {
     QMutexLocker lock(&m_mutex);
     removeExpired(Clock::now());
-    return m_tokens.remove(token) == 1;
+    const auto it = m_tokens.find(token);
+    if (it == m_tokens.end()) {
+        return std::nullopt;
+    }
+    const auto uid = it->uid;
+    m_tokens.erase(it);
+    return uid;
 }
 
 void RoutingTokens::revoke(const QByteArray &token)
@@ -61,7 +67,7 @@ void RoutingTokens::removeExpired(Clock::time_point now)
 {
     auto it = m_tokens.begin();
     while (it != m_tokens.end()) {
-        if (it.value() <= now) {
+        if (it->expires <= now) {
             it = m_tokens.erase(it);
         } else {
             ++it;

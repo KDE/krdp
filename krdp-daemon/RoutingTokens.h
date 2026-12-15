@@ -8,6 +8,7 @@
 #include <QByteArray>
 #include <QHash>
 #include <QMutex>
+#include <optional>
 
 namespace KRdp
 {
@@ -18,8 +19,8 @@ namespace KRdp
 class RoutingTokens
 {
 public:
-    QByteArray issue();
-    bool consume(const QByteArray &token);
+    QByteArray issue(quint32 uid);
+    std::optional<quint32> consume(const QByteArray &token);
     void revoke(const QByteArray &token);
     void setEnabled(bool enabled);
 
@@ -29,7 +30,11 @@ private:
 
     QMutex m_mutex;
     bool m_enabled = false;
-    QHash<QByteArray, Clock::time_point> m_tokens;
+    struct Token {
+        Clock::time_point expires;
+        quint32 uid;
+    };
+    QHash<QByteArray, Token> m_tokens;
 };
 
 }

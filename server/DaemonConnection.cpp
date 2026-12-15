@@ -24,21 +24,46 @@ DaemonConnection::DaemonConnection(KRdp::Server *server)
     : QObject(server)
     , m_server(server)
 {
-    auto bus = QDBusConnection::sessionBus();
+    auto bus = QDBusConnection::systemBus();
     if (!bus.connect(service, path, interface, u"SessionAvailable"_s, this, SLOT(sessionAvailable()))) {
         qWarning() << "Failed to subscribe to daemon connections:" << bus.lastError().message();
     }
     auto watcher = new QDBusServiceWatcher(service, bus, QDBusServiceWatcher::WatchForRegistration, this);
     connect(watcher, &QDBusServiceWatcher::serviceRegistered, this, [this]() {
-        requestNextSession();
+        registerReceiver();
     });
-    // Subscribe before checking the queue, so connections arriving during startup cannot be missed.
-    requestNextSession();
+    // Install the signal match before registering and draining the queue.
+    registerReceiver();
 }
 
 void DaemonConnection::sessionAvailable()
 {
     requestNextSession();
+}
+
+void DaemonConnection::registerReceiver()
+{
+    if (m_registrationInFlight) {
+        m_registerAgain = true;
+        return;
+    }
+    m_registrationInFlight = true;
+    auto message = QDBusMessage::createMethodCall(service, path, interface, u"RegisterReceiver"_s);
+    auto watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(message), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *watcher) {
+        QDBusPendingReply<> reply = *watcher;
+        watcher->deleteLater();
+        m_registrationInFlight = false;
+        if (!reply.isError()) {
+            requestNextSession();
+        } else if (reply.error().name() != u"org.freedesktop.DBus.Error.ServiceUnknown"_s
+                   && reply.error().name() != u"org.freedesktop.DBus.Error.NameHasNoOwner"_s) {
+            qWarning() << "Failed to register for daemon connections:" << reply.error().message();
+        }
+        if (std::exchange(m_registerAgain, false)) {
+            registerReceiver();
+        }
+    });
 }
 
 void DaemonConnection::requestNextSession()
@@ -49,7 +74,7 @@ void DaemonConnection::requestNextSession()
     }
     m_requestInFlight = true;
     auto message = QDBusMessage::createMethodCall(service, path, interface, u"GetNextSession"_s);
-    auto watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(message), this);
+    auto watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(message), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *watcher) {
         QDBusPendingReply<QDBusUnixFileDescriptor> reply = *watcher;
         watcher->deleteLater();

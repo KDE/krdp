@@ -22,27 +22,20 @@ target_sources(krdp-daemon PRIVATE
 )
 
 target_include_directories(krdp-daemon PRIVATE ${FreeRDP_INCLUDE_DIR} ${WinPR_INCLUDE_DIR} ${FreeRDP_Server_INCLUDE_DIR})
-kconfig_target_kcfg_file(krdp-daemon FILE krdpserversettings.kcfg CLASS_NAME ServerConfig SINGLETON)
 
 target_include_directories(krdp-daemon PRIVATE ${CMAKE_BINARY_DIR})
 
-target_link_libraries(krdp-daemon PRIVATE Qt6::DBus Qt6::Gui Qt6::Network KF6::CoreAddons KF6::ConfigGui KF6::DBusAddons KF6::Crash qt6keychain KF6::StatusNotifierItem KF6::I18n
+target_link_libraries(krdp-daemon PRIVATE Qt6::DBus Qt6::Network KF6::CoreAddons
 
     freerdp
     winpr
     freerdp-server
     OpenSSL::Crypto
-    ${PAM_LIBRARIES}
 )
 
-if (BUILD_PLASMA_SESSION)
-    target_compile_definitions(krdp-daemon PRIVATE -DWITH_PLASMA_SESSION)
-endif()
-
-#configure_file(org.kde.krdpserver.desktop.cmake ${CMAKE_CURRENT_BINARY_DIR}/org.kde.krdpserver.desktop @ONLY)
-#configure_file(app-org.kde.krdpserver.service.in ${CMAKE_CURRENT_BINARY_DIR}/app-org.kde.krdpserver.service @ONLY)
-
-#install(TARGETS krdpserver DESTINATION ${KDE_INSTALL_BINDIR})
-#install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.kde.krdpserver.desktop DESTINATION ${KDE_INSTALL_APPDIR})
-#install(FILES ${CMAKE_CURRENT_BINARY_DIR}/app-org.kde.krdpserver.service DESTINATION ${KDE_INSTALL_SYSTEMDUSERUNITDIR})
-#install(FILES 00-krdp.preset DESTINATION ${KDE_INSTALL_SYSTEMDUNITDIR}/user-preset)
+configure_file(krdp-daemon.service.in ${CMAKE_CURRENT_BINARY_DIR}/krdp-daemon.service @ONLY)
+install(TARGETS krdp-daemon DESTINATION ${KDE_INSTALL_BINDIR})
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/krdp-daemon.service DESTINATION ${KDE_INSTALL_SYSTEMDUNITDIR}/system)
+install(FILES krdp-sysusers.conf DESTINATION lib/sysusers.d RENAME krdp.conf)
+install(FILES org.kde.krdpd.conf DESTINATION ${KDE_INSTALL_DBUSDIR}/system.d)
+install(FILES krdpd.conf.example DESTINATION ${KDE_INSTALL_DATADIR}/krdp)

@@ -24,6 +24,25 @@ To start the RDP server, enable it in the top-right. The local IPv4/IPv6 address
 
 ## Advanced
 
+### Experimental system daemon
+
+`krdp-daemon` can run as a system service under the `krdp` system account. The package installs a sysusers definition, systemd unit, system D-Bus policy, and a sample configuration at `share/krdp/krdpd.conf.example` under the installation prefix. Create the system user with `systemd-sysusers`, then copy the sample to `/etc/krdp/krdpd.conf` and configure it before starting `krdp-daemon.service`.
+
+The `[Users]` section maps each RDP username to its password; the username must also be an existing local Unix account. **Passwords are stored as plaintext.** Keep `/etc/krdp/krdpd.conf` owned by `root:krdp` with mode `0640`, and ensure the certificate and private key configured in it are readable by `krdp`. For example:
+
+```ini
+[General]
+ListenAddress=0.0.0.0
+ListenPort=3389
+Certificate=/etc/krdp/server.crt
+CertificateKey=/etc/krdp/server.key
+
+[Users]
+alice=replace-with-a-password
+```
+
+The daemon does not generate its system certificate or key. Each user still needs a running `krdpserver` in their desktop session, with its own TLS configuration and the same RDP credentials for the second NLA authentication. The server obtains only connections addressed to its Unix UID over the system bus; multiple servers running as the same user share that user's queue. The daemon requires clients to delegate their username and password during NLA so it can verify which local user to route to.
+
 The KRDP service can be controlled from the command-line:
 ```bash
 systemctl --user enable --now app-org.kde.krdpserver.service

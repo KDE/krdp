@@ -22,6 +22,7 @@ class DaemonRdpConnection;
 struct User {
     QString name; ///< The user name used to connect.
     QString password; ///< The password for the user.
+    quint32 uid; ///< The corresponding local Unix user.
     bool readOnly = false; ///< Whether this user is allowed to control the session.
 };
 
@@ -83,11 +84,6 @@ public:
     void addUser(const User &user);
 
 
-    /** Whether to authenticate against PAM for the user running the daemon
-     */
-    bool usePAMAuthentication() const;
-    void setUsePAMAuthentication(bool usePAM);
-
     /**
      * The path of a certificate file to use for encrypting communications.
      *
@@ -114,7 +110,7 @@ public:
     Q_SIGNAL void newConnectionCreated(DaemonRdpConnection *connection);
 
     // Ownership of the socket is transferred to the receiver.
-    Q_SIGNAL void routedConnection(qintptr socket);
+    Q_SIGNAL void routedConnection(qintptr socket, quint32 uid);
 
     DaemonRdpConnection *getSession() const;
 
@@ -127,7 +123,7 @@ protected:
 private:
     friend class DaemonRdpConnection;
     rdp_settings *rdpSettings() const;
-    QByteArray issueRoutingToken();
+    QByteArray issueRoutingToken(quint32 uid);
     void revokeRoutingToken(const QByteArray &token);
 
     class Private;

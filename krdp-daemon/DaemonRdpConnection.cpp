@@ -10,6 +10,7 @@
 #include "DaemonRdpConnection.h"
 
 #include <filesystem>
+#include <optional>
 
 #include <fcntl.h>
 
@@ -29,7 +30,7 @@
 #include "DaemonPeerContext_p.h"
 #include "DaemonServer.h"
 
-#include <KUser>
+#include <openssl/crypto.h>
 
 #include "krdpd_logging.h"
 
@@ -48,7 +49,12 @@ static bool createSamFile(QTemporaryFile &file, const QList<User> &users)
     auto runtimePath = fs::path(QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation).toStdString());
 
     auto path = runtimePath / "krdp";
-    fs::create_directories(path);
+    std::error_code error;
+    fs::create_directories(path, error);
+    if (error) {
+        qCWarning(KRDPD) << "Could not create SAM directory:" << QString::fromStdString(error.message());
+        return false;
+    }
 
     file.setFileTemplate(QString::fromStdString(path / "rdp-sam-XXXXXX"));
     if (!file.open()) {
@@ -63,7 +69,10 @@ static bool createSamFile(QTemporaryFile &file, const QList<User> &users)
         auto password = user.password.toUtf8();
 
         std::array<uint8_t, 16> hash;
-        NTOWFv1A((LPSTR)password.data(), password.size(), hash.data());
+        if (!NTOWFv1A(password.constData(), password.size(), hash.data())) {
+            qCWarning(KRDPD) << "Could not generate SAM password hash";
+            return false;
+        }
 
         auto entry = QStringLiteral("%1:::").arg(username);
         for (int i = 0; i < 16; ++i) {
@@ -73,112 +82,14 @@ static bool createSamFile(QTemporaryFile &file, const QList<User> &users)
         data.append(entry);
     }
 
-    file.write(data.toUtf8());
+    const auto encoded = data.toUtf8();
+    if (file.write(encoded) != encoded.size()) {
+        qCWarning(KRDPD) << "Could not write SAM database";
+        return false;
+    }
     file.close();
 
     return true;
-}
-
-#include <security/pam_appl.h>
-
-typedef struct {
-    QByteArray user;
-    QByteArray password;
-} RDPConnectionAuthData;
-
-typedef struct {
-    pam_handle_t *handle;
-    struct pam_conv pamc;
-    RDPConnectionAuthData appdata;
-} RdpConnectionPamHandle;
-
-static int pam_conv(int num_msg, const struct pam_message **msg, struct pam_response **resp, void *appdata_ptr)
-{
-    int pam_status = PAM_CONV_ERR;
-    RDPConnectionAuthData *appdata = NULL;
-    struct pam_response *response = NULL;
-    WINPR_ASSERT(num_msg >= 0);
-    appdata = (RDPConnectionAuthData *)appdata_ptr;
-    WINPR_ASSERT(appdata);
-
-    if (!(response = (struct pam_response *)calloc((size_t)num_msg, sizeof(struct pam_response))))
-        return PAM_BUF_ERR;
-
-    for (int index = 0; index < num_msg; index++) {
-        switch (msg[index]->msg_style) {
-        case PAM_PROMPT_ECHO_ON:
-            response[index].resp = _strdup(appdata->user.constData());
-
-            if (!response[index].resp)
-                goto out_fail;
-
-            response[index].resp_retcode = PAM_SUCCESS;
-            break;
-
-        case PAM_PROMPT_ECHO_OFF:
-            response[index].resp = _strdup(appdata->password.constData());
-
-            if (!response[index].resp)
-                goto out_fail;
-
-            response[index].resp_retcode = PAM_SUCCESS;
-            break;
-
-        default:
-            pam_status = PAM_CONV_ERR;
-            goto out_fail;
-        }
-    }
-
-    *resp = response;
-    return PAM_SUCCESS;
-out_fail:
-
-    for (int index = 0; index < num_msg; ++index) {
-        if (response[index].resp) {
-            memset(response[index].resp, 0, strlen(response[index].resp));
-            free(response[index].resp);
-        }
-    }
-
-    memset(response, 0, sizeof(struct pam_response) * (size_t)num_msg);
-    free(response);
-    *resp = NULL;
-    return pam_status;
-}
-
-static int pamAuthenticate(const QString &user, const QString &password)
-{
-    int pam_status = 0;
-    RdpConnectionPamHandle info = {0};
-
-    info.appdata.user = user.toLatin1();
-    info.appdata.password = password.toLatin1();
-    info.pamc.conv = &pam_conv;
-    info.pamc.appdata_ptr = &info.appdata;
-
-    pam_status = pam_start("login", 0, &info.pamc, &info.handle);
-
-    if (pam_status != PAM_SUCCESS) {
-        qWarning() << "pam_start failure:" << pam_strerror(info.handle, pam_status);
-        return -1;
-    }
-
-    pam_status = pam_authenticate(info.handle, 0);
-
-    if (pam_status != PAM_SUCCESS) {
-        qWarning() << "pam_authenticate failure:" << pam_strerror(info.handle, pam_status);
-        return -1;
-    }
-
-    pam_status = pam_acct_mgmt(info.handle, 0);
-
-    if (pam_status != PAM_SUCCESS) {
-        qWarning() << "pam_acct_mgmt failure:" << pam_strerror(info.handle, pam_status);
-        return -1;
-    }
-
-    return 1;
 }
 
 /**
@@ -233,6 +144,7 @@ public:
 
     freerdp_peer *peer = nullptr;
     bool redirected = false;
+    std::optional<quint32> authenticatedUid;
 
     std::jthread thread;
 
@@ -364,18 +276,13 @@ void DaemonRdpConnection::initialize()
 
     auto settings = d->peer->context->settings;
 
-    const bool usePamAuthentication = d->server->usePAMAuthentication();
-
-    if (!usePamAuthentication) {
-        if (!createSamFile(d->samFile, d->server->users())) {
-            qFatal("Failed to create SAM database");
-            return;
-        }
-
-        if (!freerdp_settings_set_string(settings, FreeRDP_NtlmSamFile, d->samFile.fileName().toUtf8().constData())) {
-            qFatal("Failed to set SAM database");
-            return;
-        }
+    if (!createSamFile(d->samFile, d->server->users())) {
+        qCWarning(KRDPD) << "Failed to create SAM database";
+        return;
+    }
+    if (!freerdp_settings_set_string(settings, FreeRDP_NtlmSamFile, d->samFile.fileName().toUtf8().constData())) {
+        qCWarning(KRDPD) << "Failed to set SAM database";
+        return;
     }
 
     auto certificate = freerdp_certificate_new_from_file(d->server->tlsCertificate().string().data());
@@ -393,8 +300,8 @@ void DaemonRdpConnection::initialize()
     freerdp_settings_set_pointer_len(settings, FreeRDP_RdpServerRsaKey, key, 1);
 
     freerdp_settings_set_bool(settings, FreeRDP_RdpSecurity, false);
-    freerdp_settings_set_bool(settings, FreeRDP_TlsSecurity, usePamAuthentication);
-    freerdp_settings_set_bool(settings, FreeRDP_NlaSecurity, !usePamAuthentication);
+    freerdp_settings_set_bool(settings, FreeRDP_TlsSecurity, false);
+    freerdp_settings_set_bool(settings, FreeRDP_NlaSecurity, true);
     freerdp_settings_set_bool(settings, FreeRDP_ExtSecurity, false);
 
     freerdp_settings_set_uint32(settings, FreeRDP_OsMajorType, OSMAJORTYPE_UNIX);
@@ -475,10 +382,10 @@ bool DaemonRdpConnection::onCapabilities()
 
 bool DaemonRdpConnection::onActivate()
 {
-    if (d->redirected) {
+    if (d->redirected || !d->authenticatedUid) {
         return false;
     }
-    const auto token = d->server->issueRoutingToken();
+    const auto token = d->server->issueRoutingToken(*d->authenticatedUid);
     if (token.isEmpty()) {
         qCWarning(KRDPD) << "Failed to create a routing token";
         return false;
@@ -499,36 +406,22 @@ bool DaemonRdpConnection::onPostConnect()
     d->samFile.remove();
 
     rdpSettings *settings = d->peer->context->settings;
-    const QString username = QString::fromLatin1(freerdp_settings_get_string(settings, FreeRDP_Username));
+    const QString username = QString::fromUtf8(freerdp_settings_get_string(settings, FreeRDP_Username));
+    const QByteArray password = freerdp_settings_get_string(settings, FreeRDP_Password);
 
-    if (d->server->usePAMAuthentication()) {
-        if (!freerdp_settings_set_bool(settings, FreeRDP_AutoLogonEnabled, true)) {
-            return false;
+    // The username exposed by FreeRDP here comes from delegated client
+    // credentials, not necessarily the identity used in the NLA exchange.
+    // Verify the credentials again before binding a local UID to the token.
+    for (const auto &user : d->server->users()) {
+        const auto expected = user.password.toUtf8();
+        if (user.name == username && !expected.isEmpty() && password.size() == expected.size()
+            && CRYPTO_memcmp(password.constData(), expected.constData(), expected.size()) == 0) {
+            d->authenticatedUid = user.uid;
+            return true;
         }
-
-        const QString password = QString::fromLatin1(freerdp_settings_get_string(settings, FreeRDP_Password));
-        qCDebug(KRDPD) << "Attempting authenticating user with PAM";
-        if (username == KUser().loginName() || KUser().loginName() == QStringLiteral("plasmalogin")) {
-            if (pamAuthenticate(username, password) >= 0) {
-                qCDebug(KRDPD) << "PAM authentication succeeded for user" << username;
-                return true;
-            }
-        }
-        const auto users = d->server->users();
-        for (auto user : users) {
-            if (user.password.isEmpty()) {
-                return false;
-            }
-            if (user.name == username && user.password == password) {
-                qCDebug(KRDPD) << "User" << username << "authenticated successfully";
-                return true;
-            }
-        }
-        return false;
-    } else {
-        // In the NLA case the user has been authorised against the SAM database
-        return true;
     }
+    qCWarning(KRDPD) << "Cannot map authenticated RDP credentials to a local user";
+    return false;
 }
 
 bool DaemonRdpConnection::onClose()

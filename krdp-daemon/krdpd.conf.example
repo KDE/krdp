@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 David Edmundson <davidedmundson@kde.org>
+# SPDX-License-Identifier: BSD-2-Clause
+
+[General]
+ListenAddress=0.0.0.0
+ListenPort=3389
+Certificate=/etc/krdp/server.crt
+CertificateKey=/etc/krdp/server.key
+
+# Each key must be an existing local Unix username. Passwords are plaintext.
+# [Users]
+# alice=replace-with-a-password

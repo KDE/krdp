@@ -20,9 +20,12 @@ private Q_SLOTS:
     void sessionAvailable();
 
 private:
+    void registerReceiver();
     void requestNextSession();
 
     KRdp::Server *const m_server;
+    bool m_registrationInFlight = false;
+    bool m_registerAgain = false;
     bool m_requestInFlight = false;
     bool m_requestAgain = false;
 };

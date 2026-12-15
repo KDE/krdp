@@ -5,7 +5,6 @@
 #include "DaemonServer.h"
 
 #include <cerrno>
-#include <qevent.h>
 #include <sys/socket.h>
 #include <unistd.h>
 #include <vector>
@@ -34,7 +33,6 @@ public:
     quint16 port = 3389;
 
     QList<User> users;
-    bool usePamAuthentication = false;
 
     std::filesystem::path tlsCertificate;
     std::filesystem::path tlsCertificateKey;
@@ -84,6 +82,12 @@ void DaemonServer::stop()
 
     d->routingTokens.setEnabled(false);
 
+    // Destroy the connections before the settings shared by their FreeRDP peers.
+    // Extract the vector first, since connection destruction can re-enter Qt.
+    std::vector<std::unique_ptr<DaemonRdpConnection>> sessions;
+    sessions.swap(d->sessions);
+    sessions.clear();
+
     if (d->settings) {
         freerdp_settings_free(d->settings);
         d->settings = nullptr;
@@ -131,16 +135,6 @@ void KRdp::DaemonServer::setUsers(const QList<User> &users)
 void KRdp::DaemonServer::addUser(const User &user)
 {
     d->users.append(user);
-}
-
-bool DaemonServer::usePAMAuthentication() const
-{
-    return d->usePamAuthentication;
-}
-
-void DaemonServer::setUsePAMAuthentication(bool usePAM)
-{
-    d->usePamAuthentication = usePAM;
 }
 
 std::filesystem::path DaemonServer::tlsCertificate() const
@@ -319,13 +313,14 @@ void DaemonServer::incomingConnection(qintptr handle)
             qDebug() << "Normal RDP connection";
         } else {
             constexpr QLatin1StringView prefix("Cookie: msts=");
-            if (!info->token.startsWith(prefix) || !d->routingTokens.consume(info->token.mid(prefix.size()).toLatin1())) {
+            const auto uid = info->token.startsWith(prefix) ? d->routingTokens.consume(info->token.mid(prefix.size()).toLatin1()) : std::nullopt;
+            if (!uid) {
                 qCWarning(KRDPD) << "Rejected invalid or expired RDP routing token";
                 ::close(handle);
                 return;
             }
             qDebug() << "Redirected RDP connection";
-            Q_EMIT routedConnection(handle);
+            Q_EMIT routedConnection(handle, *uid);
             return;
         }
     }
@@ -361,9 +356,9 @@ rdp_settings *DaemonServer::rdpSettings() const
     return d->settings;
 }
 
-QByteArray DaemonServer::issueRoutingToken()
+QByteArray DaemonServer::issueRoutingToken(quint32 uid)
 {
-    return d->routingTokens.issue();
+    return d->routingTokens.issue(uid);
 }
 
 void DaemonServer::revokeRoutingToken(const QByteArray &token)

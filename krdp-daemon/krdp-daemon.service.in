@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 David Edmundson <davidedmundson@kde.org>
+# SPDX-License-Identifier: BSD-2-Clause
+
+[Unit]
+Description=KRDP network and authentication daemon
+After=dbus.service network.target
+
+[Service]
+Type=simple
+User=krdp
+Group=krdp
+ExecStart=@CMAKE_INSTALL_FULL_BINDIR@/krdp-daemon
+RuntimeDirectory=krdp
+RuntimeDirectoryMode=0700
+Environment=XDG_RUNTIME_DIR=/run/krdp
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
