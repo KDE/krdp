@@ -655,10 +655,11 @@ void VideoStream::performReset(QSize newSize)
     resetGraphicsPdu.monitorCount = 1;
 
     MONITOR_DEF monitor = {};
+    // TS_MONITOR_DEF uses inclusive right and bottom coordinates (MS-RDPBCGR 2.2.1.3.6.1).
     monitor.left = 0;
-    monitor.right = newSize.width();
+    monitor.right = newSize.width() - 1;
     monitor.top = 0;
-    monitor.bottom = newSize.height();
+    monitor.bottom = newSize.height() - 1;
     monitor.flags = MONITOR_PRIMARY;
     resetGraphicsPdu.monitorDefArray = &monitor;
     UINT status = d->gfxContext->ResetGraphics(d->gfxContext.get(), &resetGraphicsPdu);
