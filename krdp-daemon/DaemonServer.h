@@ -127,6 +127,8 @@ protected:
 private:
     friend class DaemonRdpConnection;
     rdp_settings *rdpSettings() const;
+    QByteArray issueRoutingToken();
+    void revokeRoutingToken(const QByteArray &token);
 
     class Private;
     const std::unique_ptr<Private> d;

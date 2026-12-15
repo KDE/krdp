@@ -58,11 +58,6 @@ public:
     State state() const;
     Q_SIGNAL void stateChanged(State newState);
 
-    /**
-     * Send an RDP server-redirection PDU containing \a redirectionToken.
-     */
-    void sendRedirection(const QString &redirectionToken);
-
 private:
     friend BOOL peerCapabilities(freerdp_peer *);
     friend BOOL peerActivate(freerdp_peer *);
@@ -71,6 +66,7 @@ private:
     void setState(State newState);
     void initialize();
     void run(std::stop_token stopToken);
+    bool sendRedirection(const QByteArray &redirectionToken);
 
     bool onCapabilities();
     bool onActivate();

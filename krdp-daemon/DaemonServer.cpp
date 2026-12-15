@@ -18,6 +18,7 @@
 #include <winpr/ssl.h>
 
 #include "DaemonRdpConnection.h"
+#include "RoutingTokens.h"
 #include "krdpd_logging.h"
 
 using namespace KRdp;
@@ -25,6 +26,7 @@ using namespace KRdp;
 class DaemonServer::Private
 {
 public:
+    RoutingTokens routingTokens;
     std::vector<std::unique_ptr<DaemonRdpConnection>> sessions;
     rdp_settings *settings = nullptr;
 
@@ -70,6 +72,8 @@ bool DaemonServer::start()
     // global default instance. So create one here and use that.
     d->settings = freerdp_settings_new(FREERDP_SETTINGS_SERVER_MODE);
 
+    d->routingTokens.setEnabled(true);
+
     qCDebug(KRDPD) << "Listening for connections on" << serverAddress() << serverPort();
     return true;
 }
@@ -77,6 +81,8 @@ bool DaemonServer::start()
 void DaemonServer::stop()
 {
     close();
+
+    d->routingTokens.setEnabled(false);
 
     if (d->settings) {
         freerdp_settings_free(d->settings);
@@ -312,6 +318,12 @@ void DaemonServer::incomingConnection(qintptr handle)
         } else if (info->token.isEmpty()) {
             qDebug() << "Normal RDP connection";
         } else {
+            constexpr QLatin1StringView prefix("Cookie: msts=");
+            if (!info->token.startsWith(prefix) || !d->routingTokens.consume(info->token.mid(prefix.size()).toLatin1())) {
+                qCWarning(KRDPD) << "Rejected invalid or expired RDP routing token";
+                ::close(handle);
+                return;
+            }
             qDebug() << "Redirected RDP connection";
             Q_EMIT routedConnection(handle);
             return;
@@ -347,6 +359,16 @@ void DaemonServer::incomingConnection(qintptr handle)
 rdp_settings *DaemonServer::rdpSettings() const
 {
     return d->settings;
+}
+
+QByteArray DaemonServer::issueRoutingToken()
+{
+    return d->routingTokens.issue();
+}
+
+void DaemonServer::revokeRoutingToken(const QByteArray &token)
+{
+    d->routingTokens.revoke(token);
 }
 
 #include "moc_DaemonServer.cpp"

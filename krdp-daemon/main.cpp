@@ -156,17 +156,6 @@ int main(int argc, char **argv)
     controller.setLockOnDisconnect(config->lockOnDisconnect());
     */
 
-    QObject::connect(&server, &KRdp::DaemonServer::newConnectionCreated, qApp, [](KRdp::DaemonRdpConnection *connection) {
-        qDebug() << connection;
-
-        QObject::connect(connection, &KRdp::DaemonRdpConnection::stateChanged, [connection](KRdp::DaemonRdpConnection::State newState) {
-            if (newState == KRdp::DaemonRdpConnection::State::Activated) {
-                // We've authenticated, redirect
-                connection->sendRedirection(QStringLiteral("dave"));
-            }
-        });
-    });
-
     if (!server.start()) {
         return -1;
     }

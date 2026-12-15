@@ -232,6 +232,7 @@ public:
     /*std::unique_ptr<DisplayControl> displayControl;*/ // TODO RM
 
     freerdp_peer *peer = nullptr;
+    bool redirected = false;
 
     std::jthread thread;
 
@@ -307,29 +308,33 @@ void DaemonRdpConnection::setState(KRdp::DaemonRdpConnection::State newState)
     Q_EMIT stateChanged(newState);
 }
 
-void DaemonRdpConnection::sendRedirection(const QString &redirectionToken)
+bool DaemonRdpConnection::sendRedirection(const QByteArray &routingToken)
 {
-    const QByteArray routingToken = redirectionToken.toUtf8();
     auto *redirection = redirection_new();
     if (!redirection) {
         qCWarning(KRDPD) << "Failed to create redirection PDU";
-        return;
+        return false;
     }
 
-    redirection_set_byte_option(redirection, LB_LOAD_BALANCE_INFO, reinterpret_cast<const BYTE *>(routingToken.constData()), routingToken.size());
+    if (!redirection_set_byte_option(redirection, LB_LOAD_BALANCE_INFO, reinterpret_cast<const BYTE *>(routingToken.constData()), routingToken.size())) {
+        redirection_free(redirection);
+        return false;
+    }
     redirection_set_flags(redirection, LB_LOAD_BALANCE_INFO);
 
     uint32_t incorrectFlags = 0;
     if (!redirection_settings_are_valid(redirection, &incorrectFlags)) {
         qCWarning(KRDPD) << "Invalid redirection PDU flags:" << incorrectFlags;
         redirection_free(redirection);
-        return;
+        return false;
     }
 
-    if (!d->peer->SendServerRedirection(d->peer, redirection)) {
+    const bool sent = d->peer->SendServerRedirection(d->peer, redirection);
+    if (!sent) {
         qCWarning(KRDPD) << "Failed to send server redirection";
     }
     redirection_free(redirection);
+    return sent;
 }
 
 void DaemonRdpConnection::initialize()
@@ -470,6 +475,19 @@ bool DaemonRdpConnection::onCapabilities()
 
 bool DaemonRdpConnection::onActivate()
 {
+    if (d->redirected) {
+        return false;
+    }
+    const auto token = d->server->issueRoutingToken();
+    if (token.isEmpty()) {
+        qCWarning(KRDPD) << "Failed to create a routing token";
+        return false;
+    }
+    if (!sendRedirection(token)) {
+        d->server->revokeRoutingToken(token);
+        return false;
+    }
+    d->redirected = true;
     setState(State::Activated);
     return true;
 }

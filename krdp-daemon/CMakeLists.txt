@@ -18,6 +18,7 @@ target_sources(krdp-daemon PRIVATE
     DaemonRdpConnection.cpp
     DaemonPeerContext.cpp
     SessionAdaptor.cpp
+    RoutingTokens.cpp
 )
 
 target_include_directories(krdp-daemon PRIVATE ${FreeRDP_INCLUDE_DIR} ${WinPR_INCLUDE_DIR} ${FreeRDP_Server_INCLUDE_DIR})
@@ -30,6 +31,7 @@ target_link_libraries(krdp-daemon PRIVATE Qt6::DBus Qt6::Gui Qt6::Network KF6::C
     freerdp
     winpr
     freerdp-server
+    OpenSSL::Crypto
     ${PAM_LIBRARIES}
 )
 
