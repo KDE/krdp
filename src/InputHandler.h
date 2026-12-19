@@ -68,6 +68,7 @@ private:
      */
     bool mouseEvent(uint16_t x, uint16_t y, uint16_t flags);
     bool extendedMouseEvent(uint16_t x, uint16_t y, uint16_t flags);
+    void sendMouseButtonEvent(const QPointF &position, Qt::MouseButton button, bool pressed);
     bool keyboardEvent(uint16_t code, uint16_t flags);
     bool unicodeKeyboardEvent(uint16_t code, uint16_t flags);
 

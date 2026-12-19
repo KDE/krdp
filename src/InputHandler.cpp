@@ -177,15 +177,11 @@ bool InputHandler::mouseEvent(uint16_t x, uint16_t y, uint16_t flags)
         return true;
     }
 
-    std::shared_ptr<QMouseEvent> event;
-    if (flags & PTR_FLAGS_DOWN) {
-        event = std::make_shared<QMouseEvent>(QEvent::MouseButtonPress, position, QPointF{}, button, button, Qt::NoModifier);
+    if (button != Qt::NoButton) {
+        sendMouseButtonEvent(position, button, flags & PTR_FLAGS_DOWN);
     } else if (flags & PTR_FLAGS_MOVE) {
-        event = std::make_shared<QMouseEvent>(QEvent::MouseMove, position, QPointF{}, button, button, Qt::NoModifier);
-    } else {
-        event = std::make_shared<QMouseEvent>(QEvent::MouseButtonRelease, position, QPointF{}, button, button, Qt::NoModifier);
+        Q_EMIT inputEvent(std::make_shared<QMouseEvent>(QEvent::MouseMove, position, QPointF{}, Qt::NoButton, Qt::NoButton, Qt::NoModifier));
     }
-    Q_EMIT inputEvent(event);
 
     return true;
 }
@@ -205,16 +201,15 @@ bool InputHandler::extendedMouseEvent(uint16_t x, uint16_t y, uint16_t flags)
         return false;
     }
 
-    std::shared_ptr<QMouseEvent> event;
-    if (flags & PTR_XFLAGS_DOWN) {
-        event = std::make_shared<QMouseEvent>(QEvent::MouseButtonPress, QPointF(x, y), QPointF{}, button, button, Qt::KeyboardModifiers{});
-
-    } else {
-        event = std::make_shared<QMouseEvent>(QEvent::MouseButtonRelease, QPointF(x, y), QPointF{}, button, button, Qt::KeyboardModifiers{});
-    }
-    Q_EMIT inputEvent(event);
-
+    sendMouseButtonEvent(QPointF(x, y), button, flags & PTR_XFLAGS_DOWN);
     return true;
+}
+
+void InputHandler::sendMouseButtonEvent(const QPointF &position, Qt::MouseButton button, bool pressed)
+{
+    d->lastMousePosition = position;
+    const auto type = pressed ? QEvent::MouseButtonPress : QEvent::MouseButtonRelease;
+    Q_EMIT inputEvent(std::make_shared<QMouseEvent>(type, position, QPointF{}, button, button, Qt::NoModifier));
 }
 
 bool InputHandler::keyboardEvent(uint16_t code, uint16_t flags)

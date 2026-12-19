@@ -135,8 +135,7 @@ void EiConnection::sendEvent(const std::shared_ptr<QEvent> &event, const QSize &
         return nullptr;
     };
 
-    const auto findPointerDeviceForMappingId =
-        [this](const QString &mappingId) -> std::optional<std::pair<EisPointerDevice *, EisPointerDevice::Region>> {
+    const auto findPointerDeviceForMappingId = [this](const QString &mappingId) -> std::optional<std::pair<EisPointerDevice *, EisPointerDevice::Region>> {
         for (const auto &pointerDevice : m_pointerDevices) {
             const auto region = pointerDevice->regionForMapping(mappingId);
             if (region.has_value()) {
@@ -145,6 +144,44 @@ void EiConnection::sendEvent(const std::shared_ptr<QEvent> &event, const QSize &
         }
 
         return std::nullopt;
+    };
+
+    const auto movePointer = [&](const QPointF &streamPosition) {
+        if (!m_ei || m_pointerDevices.empty()) {
+            qCWarning(KRDP) << "Mouse move event received but no pointer devices are available.";
+            return;
+        }
+        if (streamSize.isEmpty()) {
+            qCWarning(KRDP) << "Mouse move event received but stream size is unknown.";
+            return;
+        }
+
+        EisPointerDevice *pointerDevice;
+        QPointF devicePosition;
+
+        if (!mappingId.isEmpty()) {
+            const auto mappedPointerDevice = findPointerDeviceForMappingId(mappingId);
+            if (!mappedPointerDevice) {
+                qCWarning(KRDP) << "Mouse move event whilst screen has explicit mapping, but no associated device found.";
+                return;
+            }
+
+            const auto &[mappedDevice, region] = *mappedPointerDevice;
+            pointerDevice = mappedDevice;
+            auto logicalStreamPosition =
+                QPointF{(streamPosition.x() / streamSize.width()) * region.rect.width(), (streamPosition.y() / streamSize.height()) * region.rect.height()};
+            devicePosition = QPointF{region.rect.x() + logicalStreamPosition.x(), region.rect.y() + logicalStreamPosition.y()};
+        } else {
+            pointerDevice = findPointerDeviceWithCapability(EI_DEVICE_CAP_POINTER_ABSOLUTE);
+            if (!pointerDevice) {
+                qCWarning(KRDP) << "No absolute pointer device available.";
+                return;
+            }
+            devicePosition = streamPosition;
+        }
+
+        ei_device_pointer_motion_absolute(pointerDevice->device(), devicePosition.x(), devicePosition.y());
+        ei_device_frame(pointerDevice->device(), ei_now(m_ei));
     };
 
     switch (event->type()) {
@@ -171,46 +208,16 @@ void EiConnection::sendEvent(const std::shared_ptr<QEvent> &event, const QSize &
             qCWarning(KRDP) << "Mouse press event received but no button devices are available.";
             return;
         }
+        // RDP button packets can specify a new position without a preceding move.
+        // libei button events carry no coordinates, so send the motion first.
+        movePointer(me->position());
         ei_device_button_button(pointerDevice->device(), button, me->type() == QEvent::MouseButtonPress);
         ei_device_frame(pointerDevice->device(), ei_now(m_ei));
         break;
     }
-    case QEvent::MouseMove: {
-        if (!m_ei || m_pointerDevices.empty()) {
-            qCWarning(KRDP) << "Mouse move event received but no pointer devices are available.";
-            return;
-        }
-        if (streamSize.isEmpty()) {
-            qCWarning(KRDP) << "Mouse move event received but stream size is unknown.";
-            return;
-        }
-        auto me = std::static_pointer_cast<QMouseEvent>(event);
-
-        EisPointerDevice *pointerDevice;
-        QPointF devicePosition;
-        QPointF streamPosition = me->position();
-
-        if (!mappingId.isEmpty()) {
-            const auto mappedPointerDevice = findPointerDeviceForMappingId(mappingId);
-            if (!mappedPointerDevice) {
-                qCWarning(KRDP) << "Mouse move event whilst screen has explicit mapping, but no associated device found.";
-                return;
-            }
-
-            const auto &[mappedDevice, region] = *mappedPointerDevice;
-            pointerDevice = mappedDevice;
-            auto logicalStreamPosition =
-                QPointF{(streamPosition.x() / streamSize.width()) * region.rect.width(), (streamPosition.y() / streamSize.height()) * region.rect.height()};
-            devicePosition = QPointF{region.rect.x() + logicalStreamPosition.x(), region.rect.y() + logicalStreamPosition.y()};
-        } else {
-            pointerDevice = findPointerDeviceWithCapability(EI_DEVICE_CAP_POINTER_ABSOLUTE);
-            devicePosition = me->position();
-        }
-
-        ei_device_pointer_motion_absolute(pointerDevice->device(), devicePosition.x(), devicePosition.y());
-        ei_device_frame(pointerDevice->device(), ei_now(m_ei));
+    case QEvent::MouseMove:
+        movePointer(std::static_pointer_cast<QMouseEvent>(event)->position());
         break;
-    }
     case QEvent::Wheel: {
         auto pointerDevice = m_ei ? findPointerDeviceWithCapability(EI_DEVICE_CAP_SCROLL) : nullptr;
         if (!pointerDevice) {
