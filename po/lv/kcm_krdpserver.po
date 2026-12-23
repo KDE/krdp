@@ -2,13 +2,14 @@
 # This file is distributed under the same license as the krdp package.
 #
 # SPDX-FileCopyrightText: 2024, 2025 Toms Trasuns <toms.trasuns@posteo.net>
+# SPDX-FileCopyrightText: 2026 Rihards Priedītis <rprieditis@gmail.com>
 msgid ""
 msgstr ""
 "Project-Id-Version: krdp\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-11-24 01:07+0000\n"
-"PO-Revision-Date: 2025-09-24 15:30+0300\n"
-"Last-Translator: Toms Trasuns <toms.trasuns@posteo.net>\n"
+"PO-Revision-Date: 2026-12-20 12:40+0200\n"
+"Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
 "Language: lv\n"
 "MIME-Version: 1.0\n"
@@ -22,7 +23,7 @@ msgstr ""
 #: krdpserversettings.kcfg:14
 #, kde-format
 msgid "The port the server listens on"
-msgstr "Ports, ko klausās serveris"
+msgstr "Ports, kurā klausās serveris"
 
 #. i18n: ectx: label, entry (certificate), group (General)
 #: krdpserversettings.kcfg:18
@@ -43,6 +44,8 @@ msgid ""
 "The quality of the video stream. The maximum quality when AdaptiveQuality is "
 "enabled."
 msgstr ""
+"Video straumes kvalitāte. Maksimālā kvalitāte, ja ir ieslēgts "
+"AdaptiveQuality."
 
 #. i18n: ectx: label, entry (adaptiveQuality), group (General)
 #: krdpserversettings.kcfg:30
@@ -51,24 +54,26 @@ msgid ""
 "Adjust the video quality at runtime based on the client's network "
 "conditions, up to Quality."
 msgstr ""
+"Darbības laikā pielāgot video kvalitāti klienta tīkla apstākļiem, līdz "
+"kvalitātei Quality."
 
 #. i18n: ectx: label, entry (Users), group (General)
 #: krdpserversettings.kcfg:34
 #, kde-format
 msgid "Users allowed to login, passwords are stored in KWallet"
-msgstr "Lietotāji, kuriem ir atļauts ierakstīties, paroles glabājas „KWallet“"
+msgstr "Lietotāji, kuriem atļauts pieteikties; paroles glabājas „KWallet“"
 
 #. i18n: ectx: label, entry (systemUserEnabled), group (General)
 #: krdpserversettings.kcfg:37
 #, kde-format
 msgid "Whether the current user can log in via PAM"
-msgstr "Vai pašreizējais lietotājs var ierakstīties caur PAM"
+msgstr "Vai pašreizējais lietotājs var pieteikties, izmantojot PAM"
 
 #. i18n: ectx: label, entry (autostart), group (General)
 #: krdpserversettings.kcfg:41
 #, kde-format
 msgid "Autostart the server on login"
-msgstr "Ierakstoties serveri palaist automātiski"
+msgstr "Automātiski palaist serveri, piesakoties"
 
 #. i18n: ectx: label, entry (exclusiveMode), group (General)
 #: krdpserversettings.kcfg:45
@@ -77,19 +82,17 @@ msgid ""
 "Disable the host monitors and create virtual screens for exclusive session "
 "use by a remote user"
 msgstr ""
+"Atspējot resursdatora monitorus un izveidot virtuālos ekrānus attālā "
+"lietotāja ekskluzīvai sesijai"
 
 #: ui/CertLoader.qml:19
-#, fuzzy, kde-format
-#| msgctxt "@title:window"
-#| msgid "Select Certificate Key file"
+#, kde-format
 msgctxt "@title:window"
 msgid "Select certificate key file"
 msgstr "Atlasiet sertifikāta atslēgas datni"
 
 #: ui/CertLoader.qml:19
-#, fuzzy, kde-format
-#| msgctxt "@title:window"
-#| msgid "Select Certificate file"
+#, kde-format
 msgctxt "@title:window"
 msgid "Select certificate file"
 msgstr "Atlasiet sertifikāta datni"
@@ -101,20 +104,21 @@ msgid ""
 "Remote desktop cannot be enabled because your system does not support H264 "
 "video encoding. Please contact your distribution regarding how to enable it."
 msgstr ""
-"Attālo darbvirsmu nevar ieslēgt, jo sistēma neatbalsta H264 video kodējumu. "
-"Sazinieties ar savas distribūcijas veidotājiem, lai uzzinātu, kā to ieslēgt."
+"Attālo darbvirsmu nevar ieslēgt, jo jūsu sistēma neatbalsta H264 video "
+"kodēšanu. Lūdzu, sazinieties ar sava distributīva uzturētājiem, lai "
+"uzzinātu, kā to ieslēgt."
 
 #: ui/DeleteUserModal.qml:14
 #, kde-format
 msgctxt "@title:window"
 msgid "Discard user?"
-msgstr "Vai dzēst lietotāju?"
+msgstr "Vai atmest lietotāju?"
 
 #: ui/DeleteUserModal.qml:15
 #, kde-format
 msgctxt "@info"
 msgid "Are you sure you want to discard following user: %1?"
-msgstr "Vai tiešām vēlaties dzēst šo lietotāju: %1?"
+msgstr "Vai tiešām vēlaties atmest šo lietotāju: %1?"
 
 #: ui/EditUserModal.qml:20
 #, kde-format
@@ -126,7 +130,7 @@ msgstr "Pievienot jaunu lietotāju"
 #, kde-format
 msgctxt "@title:window"
 msgid "Modify user"
-msgstr "Modificēt lietotāju"
+msgstr "Mainīt lietotāju"
 
 #: ui/EditUserModal.qml:67
 #, kde-format
@@ -156,13 +160,13 @@ msgstr "Parole:"
 #, kde-format
 msgctxt "@title:window"
 msgid "Keychain error"
-msgstr "Atslēgas saišķa kļūda"
+msgstr "Atslēgu saišķa kļūda"
 
 #: ui/KeychainErrorDialog.qml:15
 #, kde-format
 msgctxt "@info"
 msgid "Received following error with password keychain: %1"
-msgstr "Saistībā ar atslēgas saišķa paroli ir saņemta šāda kļūda: %1"
+msgstr "Paroļu atslēgu saišķis atgrieza šādu kļūdu: %1"
 
 #: ui/main.qml:71
 #, kde-format
@@ -180,25 +184,22 @@ msgstr "„Systemd“ nav atrasts. „krdpserver“ būs jāaktivizē manuāli."
 #, kde-kuit-format
 msgctxt "@info:status"
 msgid "Error message from the RDP server:<nl/>%1"
-msgstr ""
+msgstr "Kļūdas ziņojums no RDP servera:<nl/>%1"
 
 #: ui/main.qml:133 ui/main_phone.qml:101
-#, fuzzy, kde-format
-#| msgid ""
-#| "Set up remote login to connect using apps supporting the “RDP” remote "
-#| "desktop protocol."
+#, kde-format
 msgid ""
 "Users listed below can log into this device remotely using apps that support "
 "the “RDP” protocol."
 msgstr ""
-"Iestatiet attālo ierakstīšanos, lai izmantotu programmas, kas atbalsta RDP "
-"attālās darbvirsmas protokolu."
+"Tālāk uzskaitītie lietotāji var attālināti pieteikties šajā ierīcē, "
+"izmantojot lietotnes, kas atbalsta „RDP“ protokolu."
 
 #: ui/main.qml:143
 #, kde-format
 msgctxt "@info:usagetip"
 msgid "Connect to this device at any of the following addresses:"
-msgstr ""
+msgstr "Savienojieties ar šo ierīci, izmantojot jebkuru no šīm adresēm:"
 
 #: ui/main.qml:178 ui/main_phone.qml:158
 #, kde-format
@@ -213,62 +214,51 @@ msgid "Server Settings"
 msgstr "Servera iestatījumi"
 
 #: ui/main.qml:224
-#, fuzzy, kde-format
-#| msgid "Restart Server"
+#, kde-format
 msgctxt "part of a sentence: 'Start server [automatically on login]'"
 msgid "Start server:"
-msgstr "Pārstartēt serveri"
+msgstr "Palaist serveri:"
 
 #: ui/main.qml:228
-#, fuzzy, kde-format
-#| msgctxt "@option:check"
-#| msgid "Autostart on login"
+#, kde-format
 msgctxt "part of a sentence: 'Start server automatically on login'"
 msgid "Automatically on login"
-msgstr "Automātiski palaist ierakstoties"
+msgstr "automātiski, piesakoties"
 
 #: ui/main.qml:240
-#, fuzzy, kde-format
-#| msgctxt "@label:textbox"
-#| msgid "Listening Port:"
+#, kde-format
 msgid "Listening port:"
 msgstr "Klausīšanās ports:"
 
 #: ui/main.qml:272
 #, kde-format
 msgid "Operating mode:"
-msgstr ""
+msgstr "Darbības režīms:"
 
 #: ui/main.qml:273
 #, kde-format
 msgctxt "@info:usagetip"
 msgid "Displays will be locked, and the remote user will see a virtual screen."
-msgstr ""
+msgstr "Displeji tiks bloķēti, un attālais lietotājs redzēs virtuālu ekrānu."
 
 #: ui/main.qml:276
 #, kde-format
 msgid "Enable exclusive mode"
-msgstr ""
+msgstr "Ieslēgt ekskluzīvo režīmu"
 
 #: ui/main.qml:290
-#, fuzzy, kde-format
-#| msgctxt "@label:slider"
-#| msgid "Quality"
+#, kde-format
 msgid "Quality:"
-msgstr "Kvalitāte"
+msgstr "Kvalitāte:"
 
 #: ui/main.qml:326
-#, fuzzy, kde-format
-#| msgctxt "@label:slider"
-#| msgid "Responsiveness"
+#, kde-format
 msgctxt "Animation speed"
 msgid "Responsiveness"
-msgstr "Reaģēšana"
+msgstr "Atsaucība"
 
 #: ui/main.qml:333
-#, fuzzy, kde-format
-#| msgctxt "@label:slider"
-#| msgid "Quality"
+#, kde-format
 msgctxt "Animation speed"
 msgid "Quality"
 msgstr "Kvalitāte"
@@ -276,81 +266,63 @@ msgstr "Kvalitāte"
 #: ui/main.qml:343
 #, kde-format
 msgid "Automatically adjust quality for network conditions"
-msgstr ""
+msgstr "Automātiski pielāgot kvalitāti tīkla apstākļiem"
 
 #: ui/main.qml:356
-#, fuzzy, kde-format
-#| msgctxt "title:group Group of RDP server settings"
-#| msgid "Security Certificates"
+#, kde-format
 msgctxt "@title:group"
 msgid "Security Certificates"
 msgstr "Drošības sertifikāti"
 
 #: ui/main.qml:359
-#, fuzzy, kde-format
-#| msgctxt "@label:textbox"
-#| msgid "Certificate path:"
+#, kde-format
 msgid "Certificate path:"
 msgstr "Sertifikāta ceļš:"
 
 #: ui/main.qml:368
-#, fuzzy, kde-format
-#| msgctxt "@label:textbox"
-#| msgid "Certificate path:"
+#, kde-format
 msgctxt "@info:placeholder"
 msgid "Enter certificate path…"
-msgstr "Sertifikāta ceļš:"
+msgstr "Ievadiet sertifikāta ceļu…"
 
 #: ui/main.qml:389
-#, fuzzy, kde-format
-#| msgctxt "@action:button"
-#| msgid "Choose Certificate File…"
+#, kde-format
 msgctxt "@action:button"
 msgid "Choose certificate file…"
-msgstr "Norādiet sertifikāta datni…"
+msgstr "Izvēlēties sertifikāta datni…"
 
 #: ui/main.qml:401
-#, fuzzy, kde-format
-#| msgctxt "@title:window"
-#| msgid "Select Certificate file"
+#, kde-format
 msgid "Opens a file picker for the certificate file"
-msgstr "Atlasiet sertifikāta datni"
+msgstr "Atver sertifikāta datnes izvēles logu"
 
 #: ui/main.qml:408
-#, fuzzy, kde-format
-#| msgctxt "@label:textbox"
-#| msgid "Certificate key path:"
+#, kde-format
 msgid "Certificate key path:"
 msgstr "Sertifikāta atslēgas ceļš:"
 
 #: ui/main.qml:417
-#, fuzzy, kde-format
-#| msgctxt "@label:textbox"
-#| msgid "Certificate key path:"
+#, kde-format
 msgctxt "@info:placeholder"
 msgid "Enter certificate key path…"
-msgstr "Sertifikāta atslēgas ceļš:"
+msgstr "Ievadiet sertifikāta atslēgas ceļu…"
 
 #: ui/main.qml:438
-#, fuzzy, kde-format
-#| msgctxt "@action:button"
-#| msgid "Choose Certificate Key File…"
+#, kde-format
 msgctxt "@action:button"
 msgid "Choose certificate key file…"
-msgstr "Norādiet sertifikāta atslēgas datni…"
+msgstr "Izvēlēties sertifikāta atslēgas datni…"
 
 #: ui/main.qml:450
-#, fuzzy, kde-format
-#| msgctxt "@title:window"
-#| msgid "Select Certificate Key file"
+#, kde-format
 msgid "Opens a file picker for the certificate key file"
-msgstr "Atlasiet sertifikāta atslēgas datni"
+msgstr "Atver sertifikāta atslēgas datnes izvēles logu"
 
 #: ui/main_phone.qml:94
 #, kde-format
 msgctxt "@title:group"
 msgid "Remote Desktop Access"
-msgstr "Attālā darbvirsmas piekļuve"
+msgstr "Attālās darbvirsmas piekļuve"
 
 #: ui/main_phone.qml:106
 #, kde-format
@@ -361,12 +333,12 @@ msgstr "Ieslēgt RDP serveri"
 #: ui/main_phone.qml:129
 #, kde-format
 msgid "Hostname:"
-msgstr "Lietotājvārds:"
+msgstr "Resursdatora nosaukums:"
 
 #: ui/main_phone.qml:135
 #, kde-format
 msgid "Connect to this device at any of the following addresses:"
-msgstr ""
+msgstr "Savienojieties ar šo ierīci, izmantojot jebkuru no šīm adresēm:"
 
 #: ui/RestartServerWarning.qml:13
 #, kde-format
@@ -375,8 +347,8 @@ msgid ""
 "Restart the server to apply changed settings. This may disconnect active "
 "connections."
 msgstr ""
-"Lai pielietotu izmaiņas, pārstartējiet serveri. Rezultātā var atvienoties "
-"aktīvie savienojumi."
+"Pārstartējiet serveri, lai lietotu mainītos iestatījumus. Tas var atvienot "
+"aktīvos savienojumus."
 
 #: ui/RestartServerWarning.qml:17
 #, kde-format
@@ -387,7 +359,7 @@ msgstr "Pārstartēt serveri"
 #, kde-format
 msgctxt "@title"
 msgid "Allowed users"
-msgstr ""
+msgstr "Atļautie lietotāji"
 
 #: ui/UserListView.qml:25
 #, kde-format
@@ -399,48 +371,45 @@ msgstr "Pievienot jaunu…"
 #, kde-format
 msgctxt "@action:button"
 msgid "Add New User Account…"
-msgstr "Pievienot jaunu lietotāju kontu…"
+msgstr "Pievienot jaunu lietotāja kontu…"
 
 #: ui/UserListView.qml:39
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "Add at least one user account to enable remote login"
 msgstr ""
-"Lai ieslēgt attālo ierakstīšanos, ieslēdziet vismaz vienu lietotāja kontu"
+"Pievienojiet vismaz vienu lietotāja kontu, lai ieslēgtu attālo pieteikšanos"
 
 #: ui/UserListView.qml:40
 #, kde-kuit-format
 msgctxt "@info:placeholder"
 msgid "Click <interface>Add New…</interface> to add one"
 msgstr ""
-"Klikšķiniet uz <interface>Pievienot jaunu…</interface>, lai pievienotu jaunu"
+"Noklikšķiniet uz <interface>Pievienot jaunu…</interface>, lai to pievienotu"
 
 #: ui/UserListView.qml:49
-#, fuzzy, kde-format
-#| msgid "System users"
+#, kde-format
 msgctxt "@title:group"
 msgid "System Users"
 msgstr "Sistēmas lietotāji"
 
 #: ui/UserListView.qml:49
-#, fuzzy, kde-format
-#| msgid "Other users"
+#, kde-format
 msgctxt "@title:group"
 msgid "Other Users"
 msgstr "Citi lietotāji"
 
 #: ui/UserListView.qml:67
-#, fuzzy, kde-format
-#| msgid "Login with your system password"
+#, kde-format
 msgctxt "@info:usagetip used as a subtitle for a title+subtitle list item"
 msgid "Log in with your system password"
-msgstr "Ierakstīšanās ar sistēmas paroli"
+msgstr "Piesakieties ar savu sistēmas paroli"
 
 #: ui/UserListView.qml:104
 #, kde-format
 msgctxt "@action:button"
 msgid "Modify user…"
-msgstr "Rediģēt lietotāju…"
+msgstr "Mainīt lietotāju…"
 
 #: ui/UserListView.qml:112
 #, kde-format
