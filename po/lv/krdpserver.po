@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: krdp\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-11-24 01:07+0000\n"
-"PO-Revision-Date: 2026-12-20 12:40+0200\n"
+"PO-Revision-Date: 2026-12-23 10:47+0200\n"
 "Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
 "Language: lv\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : "
 "2);\n"
-"X-Generator: Lokalize 25.08.0\n"
+"X-Generator: Poedit 3.10\n"
 
 #, kde-format
 msgctxt "NAME OF TRANSLATORS"
@@ -71,19 +71,19 @@ msgstr ""
 #: krdpserversettings.kcfg:34
 #, kde-format
 msgid "Users allowed to login, passwords are stored in KWallet"
-msgstr "Lietotāji, kuriem atļauts pieteikties; paroles glabājas „KWallet“"
+msgstr "Lietotāji, kuriem atļauts pierakstīties; paroles glabājas „KWallet“"
 
 #. i18n: ectx: label, entry (systemUserEnabled), group (General)
 #: krdpserversettings.kcfg:37
 #, kde-format
 msgid "Whether the current user can log in via PAM"
-msgstr "Vai pašreizējais lietotājs var pieteikties, izmantojot PAM"
+msgstr "Vai pašreizējais lietotājs var pierakstīties, izmantojot PAM"
 
 #. i18n: ectx: label, entry (autostart), group (General)
 #: krdpserversettings.kcfg:41
 #, kde-format
 msgid "Autostart the server on login"
-msgstr "Automātiski palaist serveri, piesakoties"
+msgstr "Automātiski palaist serveri, pierakstoties"
 
 #. i18n: ectx: label, entry (exclusiveMode), group (General)
 #: krdpserversettings.kcfg:45

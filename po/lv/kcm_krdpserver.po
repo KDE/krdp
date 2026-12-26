@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: krdp\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-11-24 01:07+0000\n"
-"PO-Revision-Date: 2026-12-20 12:40+0200\n"
+"PO-Revision-Date: 2026-12-23 10:47+0200\n"
 "Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
 "Language: lv\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : "
 "2);\n"
-"X-Generator: Lokalize 25.08.0\n"
+"X-Generator: Poedit 3.10\n"
 
 #. i18n: ectx: label, entry (listenPort), group (General)
 #: krdpserversettings.kcfg:14
@@ -61,19 +61,19 @@ msgstr ""
 #: krdpserversettings.kcfg:34
 #, kde-format
 msgid "Users allowed to login, passwords are stored in KWallet"
-msgstr "Lietotāji, kuriem atļauts pieteikties; paroles glabājas „KWallet“"
+msgstr "Lietotāji, kuriem atļauts pierakstīties; paroles glabājas „KWallet“"
 
 #. i18n: ectx: label, entry (systemUserEnabled), group (General)
 #: krdpserversettings.kcfg:37
 #, kde-format
 msgid "Whether the current user can log in via PAM"
-msgstr "Vai pašreizējais lietotājs var pieteikties, izmantojot PAM"
+msgstr "Vai pašreizējais lietotājs var pierakstīties, izmantojot PAM"
 
 #. i18n: ectx: label, entry (autostart), group (General)
 #: krdpserversettings.kcfg:41
 #, kde-format
 msgid "Autostart the server on login"
-msgstr "Automātiski palaist serveri, piesakoties"
+msgstr "Automātiski palaist serveri, pierakstoties"
 
 #. i18n: ectx: label, entry (exclusiveMode), group (General)
 #: krdpserversettings.kcfg:45
@@ -192,7 +192,7 @@ msgid ""
 "Users listed below can log into this device remotely using apps that support "
 "the “RDP” protocol."
 msgstr ""
-"Tālāk uzskaitītie lietotāji var attālināti pieteikties šajā ierīcē, "
+"Tālāk uzskaitītie lietotāji var attālināti pierakstīties šajā ierīcē, "
 "izmantojot lietotnes, kas atbalsta „RDP“ protokolu."
 
 #: ui/main.qml:143
@@ -223,7 +223,7 @@ msgstr "Palaist serveri:"
 #, kde-format
 msgctxt "part of a sentence: 'Start server automatically on login'"
 msgid "Automatically on login"
-msgstr "automātiski, piesakoties"
+msgstr "automātiski, pierakstoties"
 
 #: ui/main.qml:240
 #, kde-format
@@ -378,7 +378,7 @@ msgstr "Pievienot jaunu lietotāja kontu…"
 msgctxt "@info:placeholder"
 msgid "Add at least one user account to enable remote login"
 msgstr ""
-"Pievienojiet vismaz vienu lietotāja kontu, lai ieslēgtu attālo pieteikšanos"
+"Pievienojiet vismaz vienu lietotāja kontu, lai ieslēgtu attālo pierakstīšanos"
 
 #: ui/UserListView.qml:40
 #, kde-kuit-format
@@ -403,7 +403,7 @@ msgstr "Citi lietotāji"
 #, kde-format
 msgctxt "@info:usagetip used as a subtitle for a title+subtitle list item"
 msgid "Log in with your system password"
-msgstr "Piesakieties ar savu sistēmas paroli"
+msgstr "Pierakstieties ar savu sistēmas paroli"
 
 #: ui/UserListView.qml:104
 #, kde-format
@@ -425,15 +425,11 @@ msgstr "Noņemt lietotāju…"
 #~ msgstr "Sertifikātu automātiski ģenerēšana neizdevās!"
 
 #, fuzzy
-#~| msgctxt "title:group Group of RDP server settings"
-#~| msgid "Security Certificates"
 #~ msgctxt "part of a sentence: 'Generate certificates [automatically]'"
 #~ msgid "Generate certificates:"
 #~ msgstr "Drošības sertifikāti"
 
 #, fuzzy
-#~| msgctxt "@label:check generate security certificates automatically"
-#~| msgid "Generate automatically"
 #~ msgctxt "part of a sentence: '[Generate certificates] automatically'"
 #~ msgid "Automatically"
 #~ msgstr "Ģenerēt automātiski"
@@ -443,8 +439,6 @@ msgstr "Noņemt lietotāju…"
 #~ msgstr "Servera iestatījumi"
 
 #, fuzzy
-#~| msgctxt "@label:textbox"
-#~| msgid "Video quality:"
 #~ msgctxt "@label:textbox"
 #~ msgid "Maximum video quality:"
 #~ msgstr "Video kvalitāte"
