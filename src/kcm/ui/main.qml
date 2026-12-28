@@ -287,7 +287,7 @@ KCM.ScrollViewKCM {
                     Kirigami.FormSeparator {}
 
                     Kirigami.FormEntry {
-                        title: i18n("Quality:")
+                        title: i18nc("part of a sentence: 'Video priority: Responsiveness/Quality'", "Video priority:")
 
                         contentItem: ColumnLayout {
                             Kirigami.FormData.buddyFor: qualitySlider
@@ -323,14 +323,14 @@ KCM.ScrollViewKCM {
 
                                 QQC2.Label {
                                     Layout.fillWidth: true
-                                    text: i18nc("Animation speed", "Responsiveness")
+                                    text: i18nc("@label:slider Video priority", "Responsiveness")
                                     textFormat: Text.PlainText
                                     horizontalAlignment: Text.AlignLeft
                                 }
 
                                 QQC2.Label {
                                     Layout.fillWidth: true
-                                    text: i18nc("Animation speed", "Quality")
+                                    text: i18nc("@label:slider Video priority", "Quality")
                                     textFormat: Text.PlainText
                                     horizontalAlignment: Text.AlignRight
                                 }
@@ -356,7 +356,7 @@ KCM.ScrollViewKCM {
                     title: i18nc("@title:group", "Security Certificates")
 
                     Kirigami.FormEntry {
-                        title: i18n("Certificate path:")
+                        title: i18nc("@label:textbox Security certificate file path", "Certificate:")
 
                         contentItem: RowLayout {
                             Kirigami.FormData.buddyFor: certPathField
@@ -405,7 +405,7 @@ KCM.ScrollViewKCM {
                     }
 
                     Kirigami.FormEntry {
-                        title: i18n("Certificate key path:")
+                        title: i18nc("@label:textbox Security certificate key file path", "Certificate key:")
 
                         contentItem: RowLayout {
                             Kirigami.FormData.buddyFor: certKeyPathField
