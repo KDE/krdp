@@ -1,0 +1,107 @@
+# Uzbek translations for krdp package.
+# Copyright (C) 2026 This file is copyright:
+# This file is distributed under the same license as the krdp package.
+# SPDX-FileCopyrightText: 2026 Mirzobek Idiyev <idiyevmh@gmail.com>
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: krdp\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"POT-Creation-Date: 2026-11-24 01:07+0000\n"
+"PO-Revision-Date: 2026-11-24 01:07+0000\n"
+"Last-Translator: Mirzobek Idiyev <idiyevmh@gmail.com>\n"
+"Language-Team: Uzbek <kde-i18n-doc@kde.org>\n"
+"Language: uz\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, kde-format
+msgctxt "NAME OF TRANSLATORS"
+msgid "Your names"
+msgstr "Mirzobek Idiyev"
+
+#, kde-format
+msgctxt "EMAIL OF TRANSLATORS"
+msgid "Your emails"
+msgstr "idiyevmh@gmail.com"
+
+#. i18n: ectx: label, entry (listenPort), group (General)
+#: krdpserversettings.kcfg:14
+#, kde-format
+msgid "The port the server listens on"
+msgstr "Server tinglaydigan port"
+
+#. i18n: ectx: label, entry (certificate), group (General)
+#: krdpserversettings.kcfg:18
+#, kde-format
+msgid "The certificate to use for TLS connections"
+msgstr "TLS ulanişlari uçun işlatiladigan sertifikat"
+
+#. i18n: ectx: label, entry (certificateKey), group (General)
+#: krdpserversettings.kcfg:22
+#, kde-format
+msgid "The key that matches the TLS certificate"
+msgstr "TLS sertifikatiga mos keladigan kalit"
+
+#. i18n: ectx: label, entry (quality), group (General)
+#: krdpserversettings.kcfg:26
+#, kde-format
+msgid ""
+"The quality of the video stream. The maximum quality when AdaptiveQuality is "
+"enabled."
+msgstr "Video oqimi sifati. AdaptiveQuality yoqilgandagi eng yuqori sifat."
+
+#. i18n: ectx: label, entry (adaptiveQuality), group (General)
+#: krdpserversettings.kcfg:30
+#, kde-format
+msgid ""
+"Adjust the video quality at runtime based on the client's network "
+"conditions, up to Quality."
+msgstr ""
+"Iş vaqtida mijozning tarmoq holatiga qarab video sifatini Quality "
+"darajasigaça moslaştiriş."
+
+#. i18n: ectx: label, entry (Users), group (General)
+#: krdpserversettings.kcfg:34
+#, kde-format
+msgid "Users allowed to login, passwords are stored in KWallet"
+msgstr "Kirişga ruxsat berilgan foydalanuvçilar, parollar KWalletʼda saqlanadi"
+
+#. i18n: ectx: label, entry (systemUserEnabled), group (General)
+#: krdpserversettings.kcfg:37
+#, kde-format
+msgid "Whether the current user can log in via PAM"
+msgstr "Joriy foydalanuvçi PAM orqali kira olişi"
+
+#. i18n: ectx: label, entry (autostart), group (General)
+#: krdpserversettings.kcfg:41
+#, kde-format
+msgid "Autostart the server on login"
+msgstr "Tizimga kirişda serverni avtomatik işga tuşiriş"
+
+#. i18n: ectx: label, entry (exclusiveMode), group (General)
+#: krdpserversettings.kcfg:45
+#, kde-format
+msgid ""
+"Disable the host monitors and create virtual screens for exclusive session "
+"use by a remote user"
+msgstr ""
+"Xost monitorlarini öçiriş va masofaviy foydalanuvçining alohida seansi uçun "
+"virtual ekranlar yaratiş"
+
+#: SessionController.cpp:109
+#, kde-format
+msgid "RDP Server"
+msgstr "RDP serveri"
+
+#: SessionController.cpp:112
+#, kde-format
+msgid "Quit"
+msgstr "Çiqiş"
+
+#: SessionController.cpp:253
+#, kde-format
+msgid "Remote Monitor"
+msgstr "Masofaviy monitor"
