@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: krdp\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-11-24 01:07+0000\n"
+"POT-Creation-Date: 2026-12-29 01:01+0000\n"
 "PO-Revision-Date: 2026-09-10 15:08+0200\n"
 "Last-Translator: Mincho Kondarev <mkondarev@yahoo.de>\n"
 "Language-Team: Bulgarian <kde-i18n-doc@kde.org>\n"
@@ -246,18 +246,23 @@ msgstr "Активиране на изключителния режим"
 
 #: ui/main.qml:290
 #, kde-format
-msgid "Quality:"
-msgstr "Качество:"
+msgctxt "part of a sentence: 'Video priority: Responsiveness/Quality'"
+msgid "Video priority:"
+msgstr ""
 
 #: ui/main.qml:326
-#, kde-format
-msgctxt "Animation speed"
+#, fuzzy, kde-format
+#| msgctxt "Animation speed"
+#| msgid "Responsiveness"
+msgctxt "@label:slider Video priority"
 msgid "Responsiveness"
 msgstr "Скорост на реакция"
 
 #: ui/main.qml:333
-#, kde-format
-msgctxt "Animation speed"
+#, fuzzy, kde-format
+#| msgctxt "Animation speed"
+#| msgid "Quality"
+msgctxt "@label:slider Video priority"
 msgid "Quality"
 msgstr "Качество"
 
@@ -273,8 +278,10 @@ msgid "Security Certificates"
 msgstr "Сертификати за сигурност"
 
 #: ui/main.qml:359
-#, kde-format
-msgid "Certificate path:"
+#, fuzzy, kde-format
+#| msgid "Certificate path:"
+msgctxt "@label:textbox Security certificate file path"
+msgid "Certificate:"
 msgstr "Път на сертификата:"
 
 #: ui/main.qml:368
@@ -295,8 +302,10 @@ msgid "Opens a file picker for the certificate file"
 msgstr "Избор на файл със сертификат"
 
 #: ui/main.qml:408
-#, kde-format
-msgid "Certificate key path:"
+#, fuzzy, kde-format
+#| msgid "Certificate key path:"
+msgctxt "@label:textbox Security certificate key file path"
+msgid "Certificate key:"
 msgstr "Път на ключа на сертификата:"
 
 #: ui/main.qml:417
@@ -414,3 +423,6 @@ msgstr "Промяна на потребителя..."
 msgctxt "@action:button"
 msgid "Remove user…"
 msgstr "Премахване на потребител..."
+
+#~ msgid "Quality:"
+#~ msgstr "Качество:"

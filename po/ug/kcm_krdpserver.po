@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: krdp\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
-"POT-Creation-Date: 2026-11-24 01:07+0000\n"
+"POT-Creation-Date: 2026-12-29 01:01+0000\n"
 "PO-Revision-Date: 2026-09-23 06:56+0900\n"
 "Last-Translator: Abduqadir Abliz <sahranbay@gmail.com>\n"
 "Language-Team: Uyghur <kde-i18n-doc@kde.org>\n"
@@ -236,18 +236,21 @@ msgstr ""
 
 #: ui/main.qml:290
 #, kde-format
-msgid "Quality:"
-msgstr "سۈپەت:"
+msgctxt "part of a sentence: 'Video priority: Responsiveness/Quality'"
+msgid "Video priority:"
+msgstr ""
 
 #: ui/main.qml:326
 #, kde-format
-msgctxt "Animation speed"
+msgctxt "@label:slider Video priority"
 msgid "Responsiveness"
 msgstr ""
 
 #: ui/main.qml:333
-#, kde-format
-msgctxt "Animation speed"
+#, fuzzy, kde-format
+#| msgctxt "Animation speed"
+#| msgid "Quality"
+msgctxt "@label:slider Video priority"
 msgid "Quality"
 msgstr "سۈپەت"
 
@@ -264,7 +267,8 @@ msgstr ""
 
 #: ui/main.qml:359
 #, kde-format
-msgid "Certificate path:"
+msgctxt "@label:textbox Security certificate file path"
+msgid "Certificate:"
 msgstr ""
 
 #: ui/main.qml:368
@@ -286,7 +290,8 @@ msgstr ""
 
 #: ui/main.qml:408
 #, kde-format
-msgid "Certificate key path:"
+msgctxt "@label:textbox Security certificate key file path"
+msgid "Certificate key:"
 msgstr ""
 
 #: ui/main.qml:417
@@ -400,3 +405,6 @@ msgstr ""
 msgctxt "@action:button"
 msgid "Remove user…"
 msgstr ""
+
+#~ msgid "Quality:"
+#~ msgstr "سۈپەت:"
