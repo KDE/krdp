@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: krdp\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-12-29 01:01+0000\n"
-"PO-Revision-Date: 2026-09-24 23:47+0200\n"
+"PO-Revision-Date: 2026-12-29 10:23+0100\n"
 "Last-Translator: Libor Filípek <libor.filipek@gmail.com>\n"
 "Language-Team: Czech <kde-i18n-doc@kde.org>\n"
 "Language: cs\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
-"X-Generator: Poedit 3.9\n"
+"X-Generator: Lokalize 26.12.0\n"
 
 #. i18n: ectx: label, entry (listenPort), group (General)
 #: krdpserversettings.kcfg:14
@@ -246,25 +246,19 @@ msgid "Enable exclusive mode"
 msgstr "Zapnout exkluzivní režim"
 
 #: ui/main.qml:290
-#, fuzzy, kde-format
-#| msgctxt "@label:textbox"
-#| msgid "Video quality:"
+#, kde-format
 msgctxt "part of a sentence: 'Video priority: Responsiveness/Quality'"
 msgid "Video priority:"
-msgstr "Kvalita videa:"
+msgstr "Video priorita:"
 
 #: ui/main.qml:326
-#, fuzzy, kde-format
-#| msgctxt "Animation speed"
-#| msgid "Responsiveness"
+#, kde-format
 msgctxt "@label:slider Video priority"
 msgid "Responsiveness"
 msgstr "Reakční schopnost"
 
 #: ui/main.qml:333
-#, fuzzy, kde-format
-#| msgctxt "Animation speed"
-#| msgid "Quality"
+#, kde-format
 msgctxt "@label:slider Video priority"
 msgid "Quality"
 msgstr "Kvalita"
@@ -281,11 +275,10 @@ msgid "Security Certificates"
 msgstr "Bezpečnostní certifikáty"
 
 #: ui/main.qml:359
-#, fuzzy, kde-format
-#| msgid "Certificate path:"
+#, kde-format
 msgctxt "@label:textbox Security certificate file path"
 msgid "Certificate:"
-msgstr "Cesta k certifikátu:"
+msgstr "Certifikát:"
 
 #: ui/main.qml:368
 #, kde-format
@@ -305,11 +298,10 @@ msgid "Opens a file picker for the certificate file"
 msgstr "Otevře okno pro výběr souboru s certifikátem"
 
 #: ui/main.qml:408
-#, fuzzy, kde-format
-#| msgid "Certificate key path:"
+#, kde-format
 msgctxt "@label:textbox Security certificate key file path"
 msgid "Certificate key:"
-msgstr "Cesta ke klíči certifikátu:"
+msgstr "Klíč certifikátu:"
 
 #: ui/main.qml:417
 #, kde-format

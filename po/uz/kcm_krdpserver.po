@@ -57,7 +57,7 @@ msgstr ""
 #: krdpserversettings.kcfg:34
 #, kde-format
 msgid "Users allowed to login, passwords are stored in KWallet"
-msgstr "Kirişga ruxsat berilgan foydalanuvçilar, parollar KWalletʼda saqlanadi"
+msgstr "Kirişga ruxsat berilgan foydalanuvçilar, parollar KWalletda saqlanadi"
 
 #. i18n: ectx: label, entry (systemUserEnabled), group (General)
 #: krdpserversettings.kcfg:37
@@ -174,7 +174,7 @@ msgstr "RDP serverini yoqiş"
 #, kde-format
 msgctxt "@info:status"
 msgid "Systemd not found. krdpserver will require manual activation."
-msgstr "Systemd topilmadi. krdpserverʼni qölda faollaştiriş talab qilinadi."
+msgstr "Systemd topilmadi. krdpserverni qölda faollaştiriş talab qilinadi."
 
 #: ui/main.qml:118
 #, kde-kuit-format
@@ -247,20 +247,16 @@ msgstr "Alohida rejimni yoqiş"
 #, kde-format
 msgctxt "part of a sentence: 'Video priority: Responsiveness/Quality'"
 msgid "Video priority:"
-msgstr ""
+msgstr "Video ustuvorligi:"
 
 #: ui/main.qml:326
-#, fuzzy, kde-format
-#| msgctxt "Animation speed"
-#| msgid "Responsiveness"
+#, kde-format
 msgctxt "@label:slider Video priority"
 msgid "Responsiveness"
 msgstr "Tezkorlik"
 
 #: ui/main.qml:333
-#, fuzzy, kde-format
-#| msgctxt "Animation speed"
-#| msgid "Quality"
+#, kde-format
 msgctxt "@label:slider Video priority"
 msgid "Quality"
 msgstr "Sifat"
@@ -277,11 +273,10 @@ msgid "Security Certificates"
 msgstr "Xavfsizlik sertifikatlari"
 
 #: ui/main.qml:359
-#, fuzzy, kde-format
-#| msgid "Certificate path:"
+#, kde-format
 msgctxt "@label:textbox Security certificate file path"
 msgid "Certificate:"
-msgstr "Sertifikat yöli:"
+msgstr "Sertifikat:"
 
 #: ui/main.qml:368
 #, kde-format
@@ -301,11 +296,10 @@ msgid "Opens a file picker for the certificate file"
 msgstr "Sertifikat faylini tanlaş oynasini oçadi"
 
 #: ui/main.qml:408
-#, fuzzy, kde-format
-#| msgid "Certificate key path:"
+#, kde-format
 msgctxt "@label:textbox Security certificate key file path"
 msgid "Certificate key:"
-msgstr "Sertifikat kaliti yöli:"
+msgstr "Sertifikat kaliti:"
 
 #: ui/main.qml:417
 #, kde-format

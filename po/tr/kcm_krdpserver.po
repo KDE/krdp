@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: krdp\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-12-29 01:01+0000\n"
-"PO-Revision-Date: 2026-09-02 14:59+0300\n"
+"PO-Revision-Date: 2026-12-29 14:44+0300\n"
 "Last-Translator: Emir SARI <emir_sari@icloud.com>\n"
 "Language-Team: Turkish <kde-l10n-tr@kde.org>\n"
 "Language: tr\n"
@@ -15,7 +15,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Lokalize 26.08.0\n"
+"X-Generator: Lokalize 26.12.0\n"
 
 #. i18n: ectx: label, entry (listenPort), group (General)
 #: krdpserversettings.kcfg:14
@@ -247,25 +247,19 @@ msgid "Enable exclusive mode"
 msgstr "Özel kipi etkinleştir"
 
 #: ui/main.qml:290
-#, fuzzy, kde-format
-#| msgctxt "@label:textbox"
-#| msgid "Video quality:"
+#, kde-format
 msgctxt "part of a sentence: 'Video priority: Responsiveness/Quality'"
 msgid "Video priority:"
-msgstr "Video kalitesi:"
+msgstr "Video önceliği:"
 
 #: ui/main.qml:326
-#, fuzzy, kde-format
-#| msgctxt "Animation speed"
-#| msgid "Responsiveness"
+#, kde-format
 msgctxt "@label:slider Video priority"
 msgid "Responsiveness"
 msgstr "Tepki verebilirlik"
 
 #: ui/main.qml:333
-#, fuzzy, kde-format
-#| msgctxt "Animation speed"
-#| msgid "Quality"
+#, kde-format
 msgctxt "@label:slider Video priority"
 msgid "Quality"
 msgstr "Kalite"
@@ -282,11 +276,10 @@ msgid "Security Certificates"
 msgstr "Güvenlik Sertifikaları"
 
 #: ui/main.qml:359
-#, fuzzy, kde-format
-#| msgid "Certificate path:"
+#, kde-format
 msgctxt "@label:textbox Security certificate file path"
 msgid "Certificate:"
-msgstr "Sertifika yolu:"
+msgstr "Sertifika:"
 
 #: ui/main.qml:368
 #, kde-format
@@ -306,11 +299,10 @@ msgid "Opens a file picker for the certificate file"
 msgstr "Sertifika dosyası seçmek için bir dosya seçicisi açın"
 
 #: ui/main.qml:408
-#, fuzzy, kde-format
-#| msgid "Certificate key path:"
+#, kde-format
 msgctxt "@label:textbox Security certificate key file path"
 msgid "Certificate key:"
-msgstr "Sertifika anahtarı yolu:"
+msgstr "Sertifika anahtarı:"
 
 #: ui/main.qml:417
 #, kde-format

@@ -67,7 +67,7 @@ msgstr ""
 #: krdpserversettings.kcfg:34
 #, kde-format
 msgid "Users allowed to login, passwords are stored in KWallet"
-msgstr "Kirişga ruxsat berilgan foydalanuvçilar, parollar KWalletʼda saqlanadi"
+msgstr "Kirişga ruxsat berilgan foydalanuvçilar, parollar KWalletda saqlanadi"
 
 #. i18n: ectx: label, entry (systemUserEnabled), group (General)
 #: krdpserversettings.kcfg:37

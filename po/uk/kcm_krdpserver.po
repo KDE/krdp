@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: krdp\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-12-29 01:01+0000\n"
-"PO-Revision-Date: 2026-09-02 08:36+0300\n"
+"PO-Revision-Date: 2026-12-29 13:29+0200\n"
 "Last-Translator: Yuri Chornoivan <yurchor@ukr.net>\n"
 "Language-Team: Ukrainian <trans-uk@lists.fedoraproject.org>\n"
 "Language: uk\n"
@@ -247,25 +247,19 @@ msgid "Enable exclusive mode"
 msgstr "Увімкнути виключний режим"
 
 #: ui/main.qml:290
-#, fuzzy, kde-format
-#| msgctxt "@label:textbox"
-#| msgid "Video quality:"
+#, kde-format
 msgctxt "part of a sentence: 'Video priority: Responsiveness/Quality'"
 msgid "Video priority:"
-msgstr "Якість відео:"
+msgstr "Пріоритетність відео:"
 
 #: ui/main.qml:326
-#, fuzzy, kde-format
-#| msgctxt "Animation speed"
-#| msgid "Responsiveness"
+#, kde-format
 msgctxt "@label:slider Video priority"
 msgid "Responsiveness"
 msgstr "Швидкодія"
 
 #: ui/main.qml:333
-#, fuzzy, kde-format
-#| msgctxt "Animation speed"
-#| msgid "Quality"
+#, kde-format
 msgctxt "@label:slider Video priority"
 msgid "Quality"
 msgstr "Якість"
@@ -282,11 +276,10 @@ msgid "Security Certificates"
 msgstr "Сертифікати захисту"
 
 #: ui/main.qml:359
-#, fuzzy, kde-format
-#| msgid "Certificate path:"
+#, kde-format
 msgctxt "@label:textbox Security certificate file path"
 msgid "Certificate:"
-msgstr "Шлях до сертифіката:"
+msgstr "Сертифікат:"
 
 #: ui/main.qml:368
 #, kde-format
@@ -306,11 +299,10 @@ msgid "Opens a file picker for the certificate file"
 msgstr "Відкриває засіб вибору файла сертифіката"
 
 #: ui/main.qml:408
-#, fuzzy, kde-format
-#| msgid "Certificate key path:"
+#, kde-format
 msgctxt "@label:textbox Security certificate key file path"
 msgid "Certificate key:"
-msgstr "Шлях до ключа сертифіката:"
+msgstr "Ключ сертифіката:"
 
 #: ui/main.qml:417
 #, kde-format
