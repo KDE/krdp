@@ -7,16 +7,16 @@ msgstr ""
 "Project-Id-Version: krdp\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-12-29 01:01+0000\n"
-"PO-Revision-Date: 2026-09-02 08:52+0300\n"
+"PO-Revision-Date: 2026-12-31 09:43+0200\n"
 "Last-Translator: Yaron Shahrabani <sh.yaron@gmail.com>\n"
-"Language-Team: צוות התרגום של KDE ישראל\n"
+"Language-Team: Hebrew <kde-l10n-he@kde.org>\n"
 "Language: he\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n == 1) ? 0 : ((n == 2) ? 1 : ((n > 10 && "
 "n % 10 == 0) ? 2 : 3));\n"
-"X-Generator: Lokalize 26.08.0\n"
+"X-Generator: Lokalize 26.12.0\n"
 
 #. i18n: ectx: label, entry (listenPort), group (General)
 #: krdpserversettings.kcfg:14
@@ -243,25 +243,19 @@ msgid "Enable exclusive mode"
 msgstr "הפעלת מצב בלעדי"
 
 #: ui/main.qml:290
-#, fuzzy, kde-format
-#| msgctxt "@label:textbox"
-#| msgid "Video quality:"
+#, kde-format
 msgctxt "part of a sentence: 'Video priority: Responsiveness/Quality'"
 msgid "Video priority:"
-msgstr "איכות וידאו:"
+msgstr "עדיפות וידאו:"
 
 #: ui/main.qml:326
-#, fuzzy, kde-format
-#| msgctxt "Animation speed"
-#| msgid "Responsiveness"
+#, kde-format
 msgctxt "@label:slider Video priority"
 msgid "Responsiveness"
 msgstr "תגובתיות"
 
 #: ui/main.qml:333
-#, fuzzy, kde-format
-#| msgctxt "Animation speed"
-#| msgid "Quality"
+#, kde-format
 msgctxt "@label:slider Video priority"
 msgid "Quality"
 msgstr "איכות"
@@ -278,11 +272,10 @@ msgid "Security Certificates"
 msgstr "אישורי אבטחה"
 
 #: ui/main.qml:359
-#, fuzzy, kde-format
-#| msgid "Certificate path:"
+#, kde-format
 msgctxt "@label:textbox Security certificate file path"
 msgid "Certificate:"
-msgstr "נתיב אישורים:"
+msgstr "אישור:"
 
 #: ui/main.qml:368
 #, kde-format
@@ -302,11 +295,10 @@ msgid "Opens a file picker for the certificate file"
 msgstr "פתיחת בורר קבצים לבחירת קובץ האישור"
 
 #: ui/main.qml:408
-#, fuzzy, kde-format
-#| msgid "Certificate key path:"
+#, kde-format
 msgctxt "@label:textbox Security certificate key file path"
 msgid "Certificate key:"
-msgstr "נתיב מפתח אישור:"
+msgstr "מפתח אישור:"
 
 #: ui/main.qml:417
 #, kde-format

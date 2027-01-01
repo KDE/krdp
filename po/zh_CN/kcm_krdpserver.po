@@ -242,17 +242,13 @@ msgid "Video priority:"
 msgstr ""
 
 #: ui/main.qml:326
-#, fuzzy, kde-format
-#| msgctxt "Animation speed"
-#| msgid "Responsiveness"
+#, kde-format
 msgctxt "@label:slider Video priority"
 msgid "Responsiveness"
 msgstr "响应速度优先"
 
 #: ui/main.qml:333
-#, fuzzy, kde-format
-#| msgctxt "Animation speed"
-#| msgid "Quality"
+#, kde-format
 msgctxt "@label:slider Video priority"
 msgid "Quality"
 msgstr "画质优先"
@@ -269,11 +265,10 @@ msgid "Security Certificates"
 msgstr "安全证书"
 
 #: ui/main.qml:359
-#, fuzzy, kde-format
-#| msgid "Certificate path:"
+#, kde-format
 msgctxt "@label:textbox Security certificate file path"
 msgid "Certificate:"
-msgstr "证书路径："
+msgstr ""
 
 #: ui/main.qml:368
 #, kde-format
@@ -293,11 +288,10 @@ msgid "Opens a file picker for the certificate file"
 msgstr "打开文件选择器指定一个证书文件"
 
 #: ui/main.qml:408
-#, fuzzy, kde-format
-#| msgid "Certificate key path:"
+#, kde-format
 msgctxt "@label:textbox Security certificate key file path"
 msgid "Certificate key:"
-msgstr "证书密钥路径："
+msgstr ""
 
 #: ui/main.qml:417
 #, kde-format
@@ -410,6 +404,3 @@ msgstr "修改用户…"
 msgctxt "@action:button"
 msgid "Remove user…"
 msgstr "移除用户…"
-
-#~ msgid "Quality:"
-#~ msgstr "画质："
